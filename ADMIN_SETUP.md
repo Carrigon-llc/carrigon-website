@@ -42,7 +42,7 @@ In **SQL Editor**, paste and run each file in `supabase/migrations/` in name ord
 Rate limits depend on your account. A non-federal user with **no role** in an entity gets only **10 requests/day**.
 A user with a role in Carrigon's SAM entity registration gets **1,000/day**, so generate the key from that account.
 
-Each search makes one request per selected NAICS code, so all 22 codes cost 22 requests.
+Each search makes one request per selected NAICS code, so all 10 codes cost 10 requests.
 Results are cached for 1 hour, so repeat searches are free.
 
 ## 5. Get a Claude API key

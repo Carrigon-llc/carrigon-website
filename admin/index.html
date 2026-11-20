@@ -612,26 +612,14 @@
   const NAICS = [
     ['541511', 'Custom Computer Programming Services'],
     ['541512', 'Computer Systems Design Services'],
-    ['541513', 'Computer Facilities Management Services'],
     ['541519', 'Other Computer Related Services'],
-    ['541611', 'Administrative & General Management Consulting'],
-    ['541612', 'Human Resources Consulting'],
-    ['541613', 'Marketing Consulting'],
-    ['541614', 'Process, Physical Distribution & Logistics Consulting'],
-    ['541618', 'Other Management Consulting'],
-    ['541690', 'Other Scientific & Technical Consulting'],
-    ['541715', 'R&D in Physical, Engineering & Life Sciences'],
+    ['541611', 'Administrative Management & General Management Consulting Services'],
+    ['541613', 'Marketing Consulting Services'],
+    ['541614', 'Process, Physical Distribution & Logistics Consulting Services'],
     ['541810', 'Advertising Agencies'],
     ['541910', 'Marketing Research & Public Opinion Polling'],
-    ['541990', 'All Other Professional, Scientific & Technical Services'],
-    ['518210', 'Computing Infrastructure, Data Processing & Web Hosting'],
-    ['513210', 'Software Publishers'],
-    ['517810', 'All Other Telecommunications'],
-    ['561320', 'Temporary Help Services'],
-    ['561330', 'Professional Employer Organizations'],
-    ['561621', 'Security Systems Services'],
     ['611430', 'Professional & Management Development Training'],
-    ['611710', 'Educational Support Services'],
+    ['611699', 'All Other Miscellaneous Schools & Instruction'],
   ];
   const NAICS_NAME = Object.fromEntries(NAICS);
 
@@ -828,10 +816,10 @@
     const caps = [
       ['IT Services & Development', /software|application|development|devsecops|modernization|servicenow|engineering/],
       ['Cybersecurity & Compliance', /cyber|zero trust|security operations|nist|fisma|ato|mssp|soc\b/],
-      ['Cloud & Data Infrastructure', /cloud|hosting|data platform|infrastructure|network/],
-      ['Program & Operations Management', /program management|project management|pmo|operations support/],
+      ['Management & Logistics Consulting', /program management|project management|pmo|management consulting|logistics|process improvement/],
       ['Data Analytics & AI', /analytics|data management|\bai\b|machine learning|llm/],
-      ['IT Staffing & Talent', /staff|personnel|labor/],
+      ['Training & Workforce Development', /training|instruction|curriculum|workforce development/],
+      ['Marketing, Outreach & Research', /marketing|advertising|outreach|survey|polling|market research/],
       ['Help desk / IT support', /help desk|service desk|tier 1|tier ii|it support/],
     ].filter(([, re]) => re.test(text)).map(([n]) => n);
     const risks = [];
@@ -1280,35 +1268,34 @@
 Set-asides we qualify for: SDVOSB, VOSB, Total/Partial Small Business. We are NOT 8(a), HUBZone, WOSB or EDWOSB certified. No facility security clearance (FCL) on file; not registered for NATO procurement.
 
 Core capabilities:
-- IT services & development: custom federal IT systems, legacy migration, cloud-native architecture, application modernization, DevSecOps and CI/CD pipelines.
-- Cybersecurity & compliance: zero-trust frameworks, CMMC readiness, FedRAMP and ATO support.
-- Cloud & data infrastructure: GovCloud deployments, data hosting, software platforms.
-- Program & operations management: IT program management, PMO support, logistics process optimization.
-- Data analytics & AI: analytics, data science, quantitative risk modeling, AI/ML pipelines, knowledge graphs.
-- IT staffing & talent: staff augmentation with mission-ready IT professionals.
-- Training & workforce development: leadership development, technical upskilling, curriculum design.
-- Strategic communications & outreach: public awareness and recruitment campaigns, stakeholder engagement.
-- Market research & stakeholder insights: surveys, public opinion polling, customer experience research.
+- IT services & development (541511, 541512, 541519): custom software, federal IT systems design, legacy migration, cloud-native architecture, application modernization, DevSecOps and CI/CD pipelines.
+- Cybersecurity & compliance (541512, 541519): zero-trust frameworks, CMMC readiness, FedRAMP and ATO support.
+- Data analytics & AI (541511, 541512, 541519): analytics, data science, quantitative risk modeling, AI/ML pipelines, knowledge graphs.
+- Management & logistics consulting (541611, 541614): administrative and general management consulting, IT program management, PMO support, process and logistics optimization.
+- Training & workforce development (611430, 611699): professional and leadership development, technical upskilling, specialized instruction and curriculum design.
+- Marketing, outreach & research (541613, 541810, 541910): marketing consulting, advertising and recruitment campaigns, stakeholder engagement, surveys, public opinion polling, customer experience research.
 
-NAICS: 541511, 541512, 541513, 541519, 541611, 541612, 541613, 541614, 541618, 541690, 541715, 541810, 541910, 541990, 518210, 513210, 517810, 561320, 561330, 561621, 611430, 611710.
+Not offered: staffing/staff augmentation, data hosting, software publishing, telecommunications, R&D.
+
+NAICS: 541511, 541512, 541519, 541611, 541613, 541614, 541810, 541910, 611430, 611699.
 
 Best fits: services contracts a small business can prime or credibly sub on, especially SDVOSB/small-business set-asides and early-stage sources sought/RFIs where we can shape the requirement.`;
 
   // Drafted from sstech.us plus SBA mentor-protégé basics. Items marked [CONFIRM]
   // aren't public; edit them in the profile box and save.
-  const DEFAULT_CARRISYS_PROFILE = `CarriSys: joint venture between Carrigon LLC (protégé, managing venturer) and System Soft Technologies (mentor) under an SBA mentor-protégé agreement. [CONFIRM: SBA-approved mentor-protégé agreement; JV registered in SAM.gov with its own UEI/CAGE; JV agreement meets SBA SDVOSB joint venture requirements.]
+  const DEFAULT_CARRISYS_PROFILE = `CarriSys: joint venture between Carrigon LLC (protégé, managing venturer) and System Soft Technologies (mentor) under an SBA-approved mentor-protégé agreement. CarriSys UEI RAHTM1K9A2Q4, CAGE 26XS7, SAM.gov active.
 
-Eligibility: A JV between an SBA-approved protégé and its mentor is generally treated as small for any procurement for which the protégé individually qualifies as small. With Carrigon (certified SDVOSB) as managing venturer and a compliant JV agreement, CarriSys can pursue SDVOSB, VOSB and small-business set-asides. Not 8(a), HUBZone or WOSB eligible. [CONFIRM: no facility security clearance; no NATO procurement registration.] The JV's own past performance is new, but SBA lets agencies consider each venturer's past performance, so System Soft's enterprise record strengthens bids.
+Eligibility: A JV between an SBA-approved protégé and its mentor is generally treated as small for any procurement for which the protégé individually qualifies as small. CarriSys can pursue small-business set-asides. Carrigon (managing venturer) is VetCert-verified SDVOSB, but the JV itself is NOT yet VetCert-verified (pending VetCert approval), so do not count SDVOSB/VOSB set-asides or VA Veterans First awards as eligible for the JV yet. Not 8(a), HUBZone or WOSB eligible. [CONFIRM: no facility security clearance; no NATO procurement registration.] The JV's own past performance is new, but SBA lets agencies consider each venturer's past performance, so System Soft's enterprise record strengthens bids.
 
-Partner 1 - Carrigon LLC (SDVOSB): IT and management consulting, digital transformation, application modernization, cloud engineering and migration, DevSecOps/CI-CD, cybersecurity and compliance (zero trust, CMMC, FedRAMP/ATO), data science, AI/ML and quantitative risk modeling, program/PMO management, IT staffing, training and workforce development, strategic communications, market research. Founded by a West Point graduate and Army veteran.
+Partner 1 - Carrigon LLC (SDVOSB): IT and management consulting, digital transformation, application modernization, cloud engineering and migration, DevSecOps/CI-CD, cybersecurity and compliance (zero trust, CMMC, FedRAMP/ATO), data science, AI/ML and quantitative risk modeling, program/PMO management, logistics consulting, training and workforce development, marketing and advertising, market research. Founded by a West Point graduate and Army veteran.
 
-Partner 2 - System Soft Technologies (mentor): 20+ years supporting enterprise systems; nationally ranked IT staffing firm with a 1M+ profile talent network and 400+ clients across regulated industries (healthcare, financial services, government and public sector). Services: contract, contract-to-hire and direct-hire staffing (IT and non-IT); application services (build and maintain mission-critical software); data and AI; cybersecurity assessments and resilience; cloud and DevOps; managed IT services with 24x7 coverage. CMMI, ISO and SOC certified; minority-owned (MBE/NMSDC). [CONFIRM: CMMI level, ISO standards, federal/state clients, contract vehicles such as GSA MAS.]
+Partner 2 - System Soft Technologies (mentor): founded 1999, Tampa FL, 500+ IT professionals, $65M+ annual revenue; nationally ranked IT staffing firm with a 1M+ profile talent network and 400+ clients across regulated industries (healthcare, financial services, government and public sector). Services: contract, contract-to-hire and direct-hire staffing (IT and non-IT); application services (build and maintain mission-critical software); data and AI; cybersecurity assessments and resilience; cloud and DevOps; managed IT services with 24x7 coverage. CMMI ML3, ISO/IEC 20000-1:2018, ISO/IEC 27001:2022, ISO 9001:2015; minority-owned (MBE/NMSDC). No contract vehicles (e.g. GSA MAS) available to the JV.
 
 What the JV adds beyond Carrigon alone: capacity and bench strength for larger, staffing-heavy and multi-year efforts; application operations and maintenance; help desk and 24x7 managed services; enterprise past performance. Still a services JV: no hardware manufacturing or product reselling.
 
-NAICS: 541511, 541512, 541513, 541519, 541611, 541612, 541613, 541614, 541618, 541690, 541715, 541810, 541910, 541990, 518210, 513210, 517810, 561320, 561330, 561621, 611430, 611710.
+NAICS: 541511, 541512, 541519, 541611, 541613, 541614, 541810, 541910, 611430, 611699.
 
-Best fits: SDVOSB or small-business set-aside IT services, staffing and O&M contracts too large for Carrigon alone, plus early-stage sources sought/RFIs where the JV can shape the requirement.`;
+Best fits: small-business set-aside IT services, staffing and O&M contracts too large for Carrigon alone, plus early-stage sources sought/RFIs where the JV can shape the requirement.`;
 
   const PROFILES = {
     carrigon: { name: 'Carrigon', settingKey: 'company_profile', fallback: DEFAULT_PROFILE, hint: 'Carrigon LLC on its own (SDVOSB prime).' },

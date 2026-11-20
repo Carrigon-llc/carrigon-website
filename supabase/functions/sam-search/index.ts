@@ -17,10 +17,8 @@ const CONCURRENCY = 4;
 
 // Carrigon's focus NAICS codes. The browser may request a subset, never others.
 const FOCUS_NAICS = [
-  "541511", "541512", "541513", "541519", "541611", "541612", "541613",
-  "541614", "541618", "541690", "541715", "541810", "541910", "541990",
-  "518210", "513210", "517810", "561320", "561330", "561621", "611430",
-  "611710",
+  "541511", "541512", "541519", "541611", "541613",
+  "541614", "541810", "541910", "611430", "611699",
 ];
 
 // Notice types, keyed by SAM.gov ptype code, matched against each record's `type`.
