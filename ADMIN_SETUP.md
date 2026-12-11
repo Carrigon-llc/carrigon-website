@@ -25,6 +25,7 @@ In **SQL Editor**, paste and run each file in `supabase/migrations/` in name ord
 2. `20261015000100_opportunity_analysis.sql`
 3. `20261015000200_analysis_profile.sql`
 4. `20261211000000_scout_reports.sql`
+5. `20261211000100_scout_ingest.sql`
 
 ## 3. Add admin users
 
@@ -104,5 +105,6 @@ There are two ways to add reports:
 
 - Click **Upload reports** and choose the `.md` files. File names must start with `YYYY-MM-DD`. Uploading a file with the same name again replaces it.
 - In `carrigon-league`, run `python scripts/scout_to_sql.py`, then paste `exports/scout_reports_seed.sql` into the SQL Editor.
+- Automatically: a scheduled task on the Carrigon PC runs Scout every day at 8:00 AM, then `python scripts/push_scout.py` uploads the report. The script uses `SCOUT_INGEST_KEY` from `carrigon-league/.env`, a key that can only write Scout reports. Supabase stores only its hash. To create or replace the key, run `python scripts/push_scout.py --init-key` and run the SQL line it prints.
 
 The reports are stored in Supabase behind the admin login. Don't put them in this repo: it's public, so anything committed here can be read by anyone.
