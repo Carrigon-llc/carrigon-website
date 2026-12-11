@@ -372,11 +372,11 @@
     <div class="top-inner">
       <a class="brand" href="../">★ CARRIGON<small>Admin</small></a>
       <nav class="tabs" role="tablist">
-        <button role="tab" data-tab="dashboard" aria-selected="true">Dashboard</button>
+        <button role="tab" data-tab="scout" aria-selected="true">Daily Contract Search</button>
+        <button role="tab" data-tab="dashboard" aria-selected="false">Dashboard</button>
         <button role="tab" data-tab="contracts" aria-selected="false">Contracts</button>
         <button role="tab" data-tab="search" aria-selected="false">Opportunity Search</button>
         <button role="tab" data-tab="analyze" aria-selected="false">Analyze</button>
-        <button role="tab" data-tab="scout" aria-selected="false">Daily Contract Search</button>
       </nav>
       <div class="who"><span id="whoEmail"></span><button class="btn btn-sm" id="signOutBtn">Sign out</button></div>
     </div>
@@ -388,7 +388,7 @@
     </div>
 
     <!-- DASHBOARD -->
-    <section data-panel="dashboard">
+    <section data-panel="dashboard" hidden>
       <div class="page-head">
         <div>
           <h2>Dashboard</h2>
@@ -574,7 +574,7 @@
     </section>
 
     <!-- DAILY CONTRACT SEARCH (Scout agent reports) -->
-    <section data-panel="scout" hidden>
+    <section data-panel="scout">
       <div class="page-head">
         <div>
           <h2>Daily Contract Search</h2>
