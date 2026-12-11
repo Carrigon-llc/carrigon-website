@@ -294,6 +294,26 @@
     .seg button + button { border-left: 1px solid var(--line); }
     .seg button[aria-selected="true"] { background: var(--green); color: #fff; }
 
+    /* SCOUT REPORTS (rendered markdown) */
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    #scoutDate { min-width: 220px; }
+    .md { padding: 24px 28px; font-size: 0.88rem; line-height: 1.6; overflow-wrap: anywhere; }
+    .md h1 { font-size: 1.35rem; font-weight: 800; margin-bottom: 12px; }
+    .md h2 { font-size: 1.1rem; font-weight: 800; margin: 28px 0 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+    .md h3 { font-size: 0.95rem; font-weight: 700; margin: 20px 0 6px; color: var(--gold-dark); }
+    .md h4 { font-size: 0.88rem; font-weight: 700; margin: 16px 0 6px; }
+    .md p { margin: 8px 0; }
+    .md ul, .md ol { padding-left: 22px; margin: 6px 0 10px; }
+    .md li { margin: 3px 0; }
+    .md code { font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; background: var(--muted-bg); padding: 1px 5px; border-radius: 4px; }
+    .md pre { background: var(--muted-bg); padding: 12px; border-radius: 6px; overflow-x: auto; margin: 10px 0; }
+    .md pre code { background: none; padding: 0; }
+    .md blockquote { border-left: 3px solid var(--gold-dark); padding: 4px 12px; color: var(--ink-2); margin: 10px 0; }
+    .md hr { border: none; border-top: 1px solid var(--line); margin: 18px 0; }
+    .md .table-wrap { margin: 10px 0 16px; border: 1px solid var(--line); border-radius: 6px; }
+    .md table { font-size: 0.82rem; }
+    .md td, .md th { overflow-wrap: normal; }
+
     @media (max-width: 1100px) {
       .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .grid-2 { grid-template-columns: 1fr; }
@@ -356,6 +376,7 @@
         <button role="tab" data-tab="contracts" aria-selected="false">Contracts</button>
         <button role="tab" data-tab="search" aria-selected="false">Opportunity Search</button>
         <button role="tab" data-tab="analyze" aria-selected="false">Analyze</button>
+        <button role="tab" data-tab="scout" aria-selected="false">Daily Contract Search</button>
       </nav>
       <div class="who"><span id="whoEmail"></span><button class="btn btn-sm" id="signOutBtn">Sign out</button></div>
     </div>
@@ -551,6 +572,25 @@
         </div>
       </div>
     </section>
+
+    <!-- DAILY CONTRACT SEARCH (Scout agent reports) -->
+    <section data-panel="scout" hidden>
+      <div class="page-head">
+        <div>
+          <h2>Daily Contract Search</h2>
+          <p>Draft reports from the Scout agent. Pick a date to read that day's results.</p>
+        </div>
+        <div class="toolbar" style="margin:0">
+          <label for="scoutDate" class="sr-only">Results date</label>
+          <select id="scoutDate" aria-label="Results date"><option value="">No reports yet</option></select>
+          <label class="btn" for="scoutUpload" title="Add .md files from drafts/scout">Upload reports</label>
+          <input type="file" id="scoutUpload" accept=".md,text/markdown" multiple hidden />
+        </div>
+      </div>
+      <div class="tally" id="scoutFiles" hidden></div>
+      <div class="results-meta" id="scoutMeta"></div>
+      <article class="card md" id="scoutReport"><p class="empty">No Scout reports loaded yet. Use <b>Upload reports</b> to add the <code>.md</code> files from <code>drafts/scout</code>.</p></article>
+    </section>
   </main>
 </div>
 
@@ -736,6 +776,11 @@
         }
         return data.results || [];
       },
+      async listScoutReports() {
+        return unwrap(await sb.from('scout_reports').select('file_name, report_date, uploaded_by, uploaded_at').order('report_date', { ascending: false }).order('file_name'));
+      },
+      async getScoutReport(fileName) { return unwrap(await sb.from('scout_reports').select('*').eq('file_name', fileName).single()); },
+      async saveScoutReport(row) { unwrap(await sb.from('scout_reports').upsert({ ...row, uploaded_at: new Date().toISOString() })); },
     };
   }
 
@@ -744,6 +789,10 @@
     const iso = (offsetDays) => new Date(today.getTime() + offsetDays * 86400000).toISOString().slice(0, 10);
     const settings = {};
     const runs = [];
+    const scoutReports = {
+      [iso(0) + '.md']: { file_name: iso(0) + '.md', report_date: iso(0), uploaded_by: 'demo@carrigon.com', uploaded_at: new Date().toISOString(),
+        markdown: `# Scout report ${iso(0)}\n\nSample report for demo mode. Upload real \`.md\` files from \`drafts/scout\` to preview them here.\n\n## Carrigon opportunities\n\n| Rank | Title | Score | Value band | Deadline | Decision |\n|---|---|---|---|---|---|\n| 1 | Zero Trust Architecture Sources Sought | 61 | B2 (inferred) | ${iso(9)} | Pursue |\n| 2 | Records Management Consulting | 44 | B3 (inferred) | ${iso(14)} | Pass |\n\n### 1. Zero Trust Architecture Sources Sought\n- Notice ID: demo0001\n- Link: https://sam.gov/opp/demo/view\n- **Biggest risk:** sample data only.\n` },
+    };
     let rows = [
       { id: 'd1', title: 'Enterprise Help Desk & Tier II Support', agency: 'Department of Veterans Affairs', solicitation_number: '36C10B26Q0141', naics_code: '541512', set_aside: 'SDVOSB', status: 'won', bid_submitted_on: iso(-160), bid_amount: 1240000, award_amount: 1185000, award_date: iso(-120), period_start: iso(-110), period_end: iso(255), revenue: 412000, costs: 338500, contract_number: '36C10B26C0057' },
       { id: 'd2', title: 'Cloud Migration Advisory Services', agency: 'Department of the Interior', solicitation_number: '140D0426Q0033', naics_code: '541611', set_aside: 'Total Small Business', status: 'won', bid_submitted_on: iso(-210), bid_amount: 486000, award_amount: 472500, award_date: iso(-180), period_start: iso(-170), period_end: iso(195), revenue: 236000, costs: 251300, contract_number: '140D0426C0019' },
@@ -806,6 +855,12 @@
         await new Promise((r) => setTimeout(r, 400));
         return opportunities.map(demoScore);
       },
+      async listScoutReports() {
+        return Object.values(scoutReports).map(({ markdown, ...r }) => r)
+          .sort((a, b) => b.report_date.localeCompare(a.report_date) || a.file_name.localeCompare(b.file_name));
+      },
+      async getScoutReport(fileName) { return scoutReports[fileName]; },
+      async saveScoutReport(row) { scoutReports[row.file_name] = { ...row, uploaded_by: 'demo@carrigon.com', uploaded_at: new Date().toISOString() }; },
     };
   }
 
@@ -874,7 +929,7 @@
     }
     $('#whoEmail').textContent = session?.user?.email || '';
     show('app');
-    await Promise.all([loadContracts(), loadAnalysisSettings()]);
+    await Promise.all([loadContracts(), loadAnalysisSettings(), loadScout()]);
   }
 
   function setLoginMsg(text, kind) {
@@ -1672,6 +1727,190 @@ Best fits: small-business set-aside IT services, staffing and O&M contracts too 
     selectProfile(activeProfile);
     await loadRuns();
   }
+
+  // ---------- Daily Contract Search (Scout agent markdown reports) ----------
+  // Small markdown renderer for the Scout reports: headings, paragraphs, lists,
+  // tables, code, quotes, bold/italic and links. Everything is escaped first,
+  // and links are limited to http(s), so report text can't inject markup.
+  function mdInline(text) {
+    return String(text).split(/(`[^`]+`)/).map((part) => {
+      if (/^`[^`]+`$/.test(part)) return `<code>${esc(part.slice(1, -1))}</code>`;
+      return esc(part)
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^\w*])\*(?!\s)(.+?)\*(?!\w)/g, '$1<em>$2</em>')
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]*[^\s<.,;:)])/g, (m, label, href, bare) => {
+          const url = href || bare;
+          return `<a href="${url}" target="_blank" rel="noopener noreferrer">${label || url}</a>`;
+        });
+    }).join('');
+  }
+
+  function renderMarkdown(src) {
+    const lines = String(src || '').replace(/\r\n?/g, '\n').split('\n');
+    const out = [];
+    let para = [];
+    const flush = () => { if (para.length) { out.push(`<p>${mdInline(para.join(' '))}</p>`); para = []; } };
+    const cells = (row) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+    const LIST = /^(\s*)([-*+]|\d+[.)])\s+(.*)$/;
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      let m;
+      if (!line.trim()) { flush(); continue; }
+      if (/^\s*```/.test(line)) {
+        flush();
+        const code = [];
+        while (++i < lines.length && !/^\s*```/.test(lines[i])) code.push(lines[i]);
+        out.push(`<pre><code>${esc(code.join('\n'))}</code></pre>`);
+        continue;
+      }
+      if ((m = line.match(/^(#{1,6})\s+(.*?)\s*#*\s*$/))) {
+        flush();
+        const lvl = Math.min(m[1].length, 4);
+        out.push(`<h${lvl}>${mdInline(m[2])}</h${lvl}>`);
+        continue;
+      }
+      if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { flush(); out.push('<hr>'); continue; }
+      if (/^\s*\|/.test(line) && i + 1 < lines.length && /^\s*\|?\s*:?-{3,}/.test(lines[i + 1])) {
+        flush();
+        const head = cells(line);
+        i++;
+        const body = [];
+        while (i + 1 < lines.length && /^\s*\|/.test(lines[i + 1])) body.push(cells(lines[++i]));
+        out.push('<div class="table-wrap"><table><thead><tr>' + head.map((c) => `<th>${mdInline(c)}</th>`).join('') + '</tr></thead><tbody>' +
+          body.map((r) => '<tr>' + head.map((_, k) => `<td>${mdInline(r[k] ?? '')}</td>`).join('') + '</tr>').join('') + '</tbody></table></div>');
+        continue;
+      }
+      if (/^\s*>/.test(line)) {
+        flush();
+        const q = [];
+        while (i < lines.length && /^\s*>/.test(lines[i])) q.push(lines[i++].replace(/^\s*>\s?/, ''));
+        i--;
+        out.push(`<blockquote>${renderMarkdown(q.join('\n'))}</blockquote>`);
+        continue;
+      }
+      if (LIST.test(line)) {
+        flush();
+        // Nested lists by indentation; indented plain lines continue the last item.
+        const stack = [];
+        let html = '';
+        for (; i < lines.length; i++) {
+          const l = lines[i];
+          const lm = l.match(LIST);
+          if (!lm) {
+            if (l.trim() && /^\s+/.test(l) && stack.length) { html += ' ' + mdInline(l.trim()); continue; }
+            break;
+          }
+          const indent = lm[1].replace(/\t/g, '    ').length;
+          const tag = /\d/.test(lm[2]) ? 'ol' : 'ul';
+          while (stack.length && indent < stack[stack.length - 1].indent) html += `</li></${stack.pop().tag}>`;
+          const top = stack[stack.length - 1];
+          if (!top || indent > top.indent) { html += `<${tag}>`; stack.push({ indent, tag }); }
+          else html += '</li>';
+          html += '<li>' + mdInline(lm[3]);
+        }
+        while (stack.length) html += `</li></${stack.pop().tag}>`;
+        out.push(html);
+        i--;
+        continue;
+      }
+      para.push(line.trim());
+    }
+    flush();
+    return out.join('\n');
+  }
+
+  let scoutList = [];
+  let scoutDate = '';
+  let scoutFile = '';
+  const scoutCache = new Map();
+
+  async function loadScout(selectDate) {
+    $('#scoutMeta').textContent = '';
+    try {
+      scoutList = await api.listScoutReports();
+    } catch (err) {
+      scoutList = [];
+      $('#scoutMeta').textContent = /scout_reports/.test(err.message || '')
+        ? 'The scout_reports table is missing. Run supabase/migrations/20261211000000_scout_reports.sql in the Supabase SQL Editor.'
+        : 'Could not load Scout reports: ' + err.message;
+    }
+    const dates = [...new Set(scoutList.map((r) => r.report_date))].sort().reverse();
+    if (selectDate && dates.includes(selectDate)) scoutDate = selectDate;
+    else if (!dates.includes(scoutDate)) scoutDate = dates[0] || '';
+    $('#scoutDate').innerHTML = dates.length
+      ? dates.map((d) => {
+        const n = scoutList.filter((r) => r.report_date === d).length;
+        return `<option value="${esc(d)}"${d === scoutDate ? ' selected' : ''}>${esc(fmtDate(d))}${n > 1 ? ` (${n} reports)` : ''}</option>`;
+      }).join('')
+      : '<option value="">No reports yet</option>';
+    $('#scoutDate').disabled = !dates.length;
+    scoutFile = '';
+    await renderScout();
+  }
+
+  async function renderScout() {
+    const files = scoutList.filter((r) => r.report_date === scoutDate)
+      // The day's main report (YYYY-MM-DD.md) first, then extra feeds.
+      .sort((a, b) => (a.file_name === `${scoutDate}.md` ? -1 : b.file_name === `${scoutDate}.md` ? 1 : a.file_name.localeCompare(b.file_name)));
+    if (!files.length) {
+      $('#scoutFiles').hidden = true;
+      $('#scoutReport').innerHTML = '<p class="empty">No Scout reports loaded yet. Use <b>Upload reports</b> to add the <code>.md</code> files from <code>drafts/scout</code>.</p>';
+      return;
+    }
+    if (!files.some((f) => f.file_name === scoutFile)) scoutFile = files[0].file_name;
+    const label = (f) => {
+      const rest = f.file_name.replace(/\.md$/i, '').slice(scoutDate.length).replace(/^[-_\s]+/, '');
+      return rest ? rest.replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()) + ' report' : 'Main report';
+    };
+    $('#scoutFiles').hidden = files.length < 2;
+    $('#scoutFiles').innerHTML = files.map((f) =>
+      `<button type="button" data-file="${esc(f.file_name)}" aria-pressed="${f.file_name === scoutFile}">${esc(label(f))}</button>`).join('');
+
+    const meta = files.find((f) => f.file_name === scoutFile);
+    $('#scoutMeta').textContent = `${meta.file_name} · uploaded ${new Date(meta.uploaded_at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}${meta.uploaded_by ? ' by ' + meta.uploaded_by : ''}`;
+    try {
+      if (!scoutCache.has(scoutFile)) {
+        $('#scoutReport').innerHTML = '<p class="empty"><span class="spinner"></span> Loading report…</p>';
+        scoutCache.set(scoutFile, (await api.getScoutReport(scoutFile)).markdown);
+      }
+      $('#scoutReport').innerHTML = renderMarkdown(scoutCache.get(scoutFile));
+    } catch (err) {
+      $('#scoutReport').innerHTML = `<p class="empty">Could not load ${esc(scoutFile)}: ${esc(err.message)}</p>`;
+    }
+  }
+
+  $('#scoutDate').addEventListener('change', (e) => { scoutDate = e.target.value; scoutFile = ''; renderScout(); });
+  $('#scoutFiles').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-file]');
+    if (!b) return;
+    scoutFile = b.dataset.file;
+    renderScout();
+  });
+
+  $('#scoutUpload').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    e.target.value = '';
+    let saved = 0;
+    let lastDate = '';
+    const skipped = [];
+    for (const f of files) {
+      const m = f.name.match(/^(\d{4}-\d{2}-\d{2})/);
+      if (!m || !/\.md$/i.test(f.name)) { skipped.push(f.name); continue; }
+      try {
+        await api.saveScoutReport({ file_name: f.name, report_date: m[1], markdown: await f.text() });
+        scoutCache.delete(f.name);
+        saved++;
+        if (m[1] > lastDate) lastDate = m[1];
+      } catch (err) {
+        toast(`Could not upload ${f.name}: ${err.message}`);
+        return;
+      }
+    }
+    if (skipped.length) toast(`Skipped ${skipped.join(', ')}: file names must start with YYYY-MM-DD and end in .md`);
+    else if (saved) toast(`Uploaded ${saved} report${saved === 1 ? '' : 's'}`);
+    if (saved) await loadScout(lastDate);
+  });
 
   // ---------- Start ----------
   (async () => {

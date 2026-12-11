@@ -23,6 +23,8 @@ In **SQL Editor**, paste and run each file in `supabase/migrations/` in name ord
 
 1. `20261015000000_admin_portal.sql`
 2. `20261015000100_opportunity_analysis.sql`
+3. `20261015000200_analysis_profile.sql`
+4. `20261211000000_scout_reports.sql`
 
 ## 3. Add admin users
 
@@ -93,3 +95,14 @@ Then commit and push. GitHub Pages will serve `/admin/`.
 
 Every run is saved, so you can reopen it from **Previous analyses**.
 The export doesn't include agency names, so the ranking uses the title, description, notice type, set-aside, NAICS and response date.
+
+## Using the Daily Contract Search tab
+
+This tab shows the Scout agent's draft reports (`carrigon-league/drafts/scout/*.md`). Pick a date from the dropdown to read that day's results. When a date has several reports, for example `2026-12-08.md` and `2026-12-08-cyber.md`, buttons switch between them.
+
+There are two ways to add reports:
+
+- Click **Upload reports** and choose the `.md` files. File names must start with `YYYY-MM-DD`. Uploading a file with the same name again replaces it.
+- In `carrigon-league`, run `python scripts/scout_to_sql.py`, then paste `exports/scout_reports_seed.sql` into the SQL Editor.
+
+The reports are stored in Supabase behind the admin login. Don't put them in this repo: it's public, so anything committed here can be read by anyone.
