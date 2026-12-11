@@ -357,12 +357,15 @@
 <section class="login" id="resetView" hidden>
   <form class="login-card" id="resetForm">
     <p class="eyebrow">Restricted Access</p>
-    <h1>Set a new password</h1>
+    <h1 id="resetTitle">Set a new password</h1>
     <p class="sub">Choose a password of at least 10 characters.</p>
     <label for="newPassword">New password</label>
     <input id="newPassword" type="password" autocomplete="new-password" minlength="10" required />
-    <button class="btn btn-primary" type="submit">Save password</button>
+    <label for="confirmPassword">Confirm new password</label>
+    <input id="confirmPassword" type="password" autocomplete="new-password" minlength="10" required />
+    <button class="btn btn-primary" type="submit" id="resetBtn">Save password</button>
     <p class="login-msg" id="resetMsg" role="status"></p>
+    <button class="link-btn" type="button" id="resetCancelBtn" hidden>Cancel</button>
   </form>
 </section>
 
@@ -378,7 +381,7 @@
         <button role="tab" data-tab="search" aria-selected="false">Opportunity Search</button>
         <button role="tab" data-tab="analyze" aria-selected="false">Analyze</button>
       </nav>
-      <div class="who"><span id="whoEmail"></span><button class="btn btn-sm" id="signOutBtn">Sign out</button></div>
+      <div class="who"><span id="whoEmail"></span><button class="btn btn-sm" id="changePwBtn" type="button">Change password</button><button class="btn btn-sm" id="signOutBtn">Sign out</button></div>
     </div>
   </header>
 
@@ -965,17 +968,57 @@
     }
   });
 
+  // The reset form serves two cases: arriving from an emailed reset link
+  // ('recovery'), and a signed-in admin changing their password ('change').
+  let resetMode = 'recovery';
+
+  function openResetForm(mode) {
+    resetMode = mode;
+    $('#resetTitle').textContent = mode === 'change' ? 'Change password' : 'Set a new password';
+    $('#resetCancelBtn').hidden = mode !== 'change';
+    $('#newPassword').value = '';
+    $('#confirmPassword').value = '';
+    $('#resetMsg').textContent = '';
+    $('#resetMsg').className = 'login-msg';
+    show('reset');
+    $('#newPassword').focus();
+  }
+
+  function closeResetForm() {
+    $('#newPassword').value = '';
+    $('#confirmPassword').value = '';
+    show('app');
+  }
+
+  $('#changePwBtn').addEventListener('click', () => openResetForm('change'));
+  $('#resetCancelBtn').addEventListener('click', closeResetForm);
+
   $('#resetForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const msg = $('#resetMsg');
+    if ($('#newPassword').value !== $('#confirmPassword').value) {
+      msg.textContent = 'The two passwords do not match.';
+      msg.className = 'login-msg error';
+      return;
+    }
+    const btn = $('#resetBtn');
+    btn.disabled = true;
     try {
       await api.updatePassword($('#newPassword').value);
-      $('#newPassword').value = '';
-      history.replaceState(null, '', location.pathname);
-      await enterApp(await api.session());
+      if (resetMode === 'change') {
+        closeResetForm();
+      } else {
+        $('#newPassword').value = '';
+        $('#confirmPassword').value = '';
+        history.replaceState(null, '', location.pathname);
+        await enterApp(await api.session());
+      }
       toast('Password updated');
     } catch (err) {
-      $('#resetMsg').textContent = err.message;
-      $('#resetMsg').className = 'login-msg error';
+      msg.textContent = err.message;
+      msg.className = 'login-msg error';
+    } finally {
+      btn.disabled = false;
     }
   });
 
@@ -986,7 +1029,7 @@
   });
 
   api.onAuth((event) => {
-    if (event === 'PASSWORD_RECOVERY') show('reset');
+    if (event === 'PASSWORD_RECOVERY') openResetForm('recovery');
   });
 
   // ---------- Tabs ----------
