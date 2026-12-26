@@ -1,756 +1,376 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>CarriSys LLC — Veteran-Led Federal IT Joint Venture</title>
-<meta name="description" content="CarriSys LLC is an SBA-approved mentor-protégé joint venture between Carrigon LLC, a VetCert-verified SDVOSB, and System Soft Technologies, delivering IT and management solutions to the Department of Veterans Affairs and other federal agencies." />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarriSys LLC | Veteran-Led Federal IT Joint Venture</title>
+<meta name="description" content="CarriSys is an SBA-approved mentor-protégé joint venture led by Carrigon LLC, a VetCert-verified SDVOSB, and backed by System Soft Technologies.">
+<!-- link preview for LinkedIn, email and messaging apps; addresses are the launch locations -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="CarriSys LLC">
+<meta property="og:url" content="https://carrigon.com/cs">
+<meta property="og:title" content="CarriSys LLC | Veteran-Led Federal IT Joint Venture">
+<meta property="og:description" content="An SBA-approved mentor-protégé joint venture led by Carrigon, a VetCert-Verified SDVOSB, and backed by System Soft Technologies.">
+<meta property="og:image" content="https://carrigon.com/assets/share-carrisys.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CarriSys: Federal IT, built for VA. A joint venture of Carrigon and System Soft Technologies. The Washington Monument at dusk.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://carrigon.com/cs">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500;600&display=swap">
-
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700&family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,350;8..60,400&display=swap" rel="stylesheet">
 <style>
-/* ── Layout: full-bleed bands, content centered to 960px ── */
-:root {
-  --navy:      #182f5a;
-  --navy-deep: #0d1e3c;
-  --gold:      #c9a84c;
-  --bg:        #ffffff;
-  --fg:        #0d1e3c;
-  --surface:   #f2f5fb;
-  --border:    #dae0f0;
-  --muted:     #5b6d8c;
+/* Carrigon's theme with blue as the accent. Gold is kept for Carrigon itself: gold + blue = CarriSys */
+:root{
+  --blue:#1f56b5; --sky:#8fb8f8; --navy:#12284f; --mist:#e5ebf4;
+  --gold:#d4bf91; --pale:#f1e4c7; --ink:#1a1a1a; --paper:#fbf8f1; --line:#cfd5df; --muted:#555b66; --mark:#9a7f48;
+  --night:linear-gradient(118deg,#000 12%,#0b1220 52%,#1b2a48 100%);
+  --serif:'Source Serif 4',Georgia,serif; --sans:'Inter',system-ui,sans-serif;
+  --pad:clamp(20px,4vw,58px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--sans);letter-spacing:-.012em;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video{display:block;width:100%;height:100%;object-fit:cover}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+ul{list-style:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.dark :focus-visible{outline-color:var(--sky)}
+h1,h2,h3{font-family:var(--serif);font-weight:350;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
+h2{font-size:clamp(38px,4.2vw,60px)}
+.wrap{max-width:1500px;margin:0 auto;padding-inline:var(--pad)}
+.label{width:fit-content;padding:7px 10px;border-radius:4px;background:linear-gradient(90deg,#b9d0f6,#dbe7fb);color:var(--navy);font:600 13px/1 var(--sans);text-transform:uppercase;letter-spacing:.01em}
+.label+h2{margin-top:24px}
+.dark .label{background:linear-gradient(90deg,#2f68c8,#4c86e8);color:#fff}
 
-  --display: 'Barlow Condensed', sans-serif;
-  --body:    'Barlow', sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg:      #0b1525;
-    --fg:      #dce6f5;
-    --surface: #111e35;
-    --border:  #1e3058;
-    --muted:   #7f93b4;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg:      #0b1525;
-  --fg:      #dce6f5;
-  --surface: #111e35;
-  --border:  #1e3058;
-  --muted:   #7f93b4;
-  color-scheme: dark;
-}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;height:48px;padding:0 25px;border-radius:6px;border:1px solid var(--ink);font-weight:500;font-size:16px;white-space:nowrap;transition:background .25s,color .25s,border-color .25s}
+.btn svg{width:13px;height:13px;transition:transform .25s}
+.btn:hover svg{transform:translate(2px,-2px)}
+.btn.blue{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.blue:hover{background:#2f6bd2;border-color:#2f6bd2}
+.btn.line:hover{background:var(--ink);color:var(--paper)}
+.btn.ghost{border-color:rgba(190,212,250,.6);color:#fff}
+@media(hover:hover){.btn.ghost:hover{background:#dbe7fb;color:var(--ink)}}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
 
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* header: Carrigon's mark and scroll behavior, with SYS in blue */
+header{position:sticky;top:0;z-index:50;background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--line)}
+.bar{display:flex;align-items:center;justify-content:space-between;height:88px}
+.logo{display:inline-flex;align-items:center;font:700 1.8rem/1.21 Archivo,var(--sans);font-stretch:125%;letter-spacing:.05em;transition:font-size .4s ease}
+.logo .star{font:700 .85em/1.21 var(--sans);letter-spacing:.08em;margin-right:.02em;color:var(--mark)}
+.logo .c{display:inline-flex;flex-direction:column;gap:.07em}
+.logo .w{color:var(--mark)}.logo .s{color:var(--blue);transition:margin-left .45s ease}
+.fold{display:inline-block;max-width:120px;overflow:hidden;white-space:nowrap;vertical-align:bottom;transition:max-width .45s ease,opacity .35s ease}
+header.scrolled .logo{font-size:2.1rem}
+header.scrolled .fold{max-width:0;opacity:0}
+header.scrolled .logo .s{margin-left:-.01em}
+nav{display:flex;gap:36px;margin:0 40px 0 auto} /* menu sits on the right, beside Contact */
+nav a{font-size:15px;font-weight:500;padding:8px 0;background:linear-gradient(var(--blue),var(--blue)) 0 100%/0 2px no-repeat;transition:background-size .3s}
+nav a:hover{background-size:100% 2px;color:var(--blue)}
+.burger{display:none;width:48px;height:48px;place-items:center}
+.burger svg{width:24px}
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 56px;
-}
+/* hero + identifier band fill the first screen */
+.first{display:flex;flex-direction:column;min-height:calc(100svh - 88px)}
+.stage{position:relative;flex:1;min-height:420px;background:#0a1428;overflow:hidden}
+.stage{display:flex;flex-direction:column;justify-content:center}
+.stage video{position:absolute;inset:0;object-position:68% 50%}
+.stage::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(3,8,20,.88),rgba(3,8,20,.80) 34%,rgba(3,8,20,.20) 58%,transparent 74%)}
+.card{position:relative;z-index:2;width:100%;max-width:1500px;margin:0 auto;padding:48px var(--pad) 56px;color:#fff}
+.card h1{font-size:clamp(42px,5.2vw,80px);line-height:1.02}
+.card p{margin:24px 0 34px;font-size:18px;max-width:27em;color:rgba(255,255,255,.88)}
 
-body {
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--body);
-  font-weight: 400;
-  line-height: 1.65;
-  font-size: 16px;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-}
+.facts{background:var(--navy);color:#fff;padding:30px 0;position:sticky;bottom:0;z-index:5}
+.facts dl{display:grid;grid-template-columns:1.7fr 1.15fr .7fr .8fr 1fr .9fr;gap:24px 32px}
+.facts div div{border-left:3px solid var(--sky);padding-left:15px}
+.facts dt{font-size:12px;line-height:1.3;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:#b9c7e2;margin-bottom:5px}
+.facts dd{font-size:16px;line-height:1.35;font-weight:600}
+.facts .few{display:none}
 
-img { max-width: 100%; }
+/* overview */
+.over{background:var(--mist)}
+.over .top{display:grid;grid-template-columns:1fr 41.44%}
+.over .tx{align-self:center;padding:100px clamp(48px,7vw,112px) 100px max(var(--pad),calc((100vw - 1500px)/2 + var(--pad)))}
+.over h2{margin-bottom:24px}
+.over .tx p:not(.label){max-width:37em}.over .tx p+p{margin-top:14px}
+.over .im{position:relative;min-height:600px}.over .im img{position:absolute;inset:0;object-position:30% 50%}
 
-.inner {
-  max-width: 960px;
-  margin: 0 auto;
-  padding-left:  max(24px, env(safe-area-inset-left,  0px));
-  padding-right: max(24px, env(safe-area-inset-right, 0px));
-}
+/* two lines become one */
+.join{color:#fff;background:var(--night);position:relative;overflow:hidden;padding:84px 0 88px}
+.join::before{content:"";position:absolute;inset:0;background:url(assets/contours.svg?v=2) 50% 40%/max(100%,1500px) auto;filter:hue-rotate(178deg);opacity:.8}
+.join .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1fr);align-items:center}
+.src{display:grid;grid-template-rows:1fr 1fr;height:100%;min-height:360px}
+.src>div{align-self:center;position:relative}
+.join small{display:block;font:500 12px/1.3 var(--sans);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.a small{color:var(--gold)}.b small,.end small{color:var(--sky)}
+.join h3{font-size:30px;margin-bottom:8px}
+.join p{font-size:16px;line-height:1.5;color:#c4cad6;max-width:20em}
+.lines{height:100%;min-height:360px;position:relative;margin:0 14px 0 -10px;clip-path:inset(-40px calc(100% - var(--p,1)*102%) -40px -20px)}
+.lines svg{width:100%;height:100%;position:absolute;inset:0;overflow:visible}
+.lines path{fill:none;stroke-width:3;vector-effect:non-scaling-stroke}
+.end{position:relative;padding-left:92px}
+.node{position:absolute;left:-14px;top:50%;width:74px;height:74px;margin-top:-37px;border-radius:50%;background:#0b1220;border:3px solid;border-color:var(--gold) var(--sky) var(--sky) var(--gold);transform:rotate(0);display:grid;place-items:center;font:400 36px/1 var(--sans)}
+.node::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--sky);opacity:0}
+@media(prefers-reduced-motion:no-preference){.node::after{animation:pulse 2.2s ease-out infinite}}
+@keyframes pulse{0%{transform:scale(1);opacity:.85}75%,100%{transform:scale(1.6);opacity:0}}
+.end h3{font-size:clamp(38px,3.6vw,52px)}
 
-/* ── CARRISYS NAV ── */
-.jv-nav {
-  background: var(--navy-deep);
-  padding-block: 14px;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-.jv-nav .inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-}
-.jv-nav-logo {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 1.3rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #fff;
-}
-.jv-nav-logo span { color: var(--gold); }
-.nav-badge {
-  font-family: var(--display);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--gold);
-  border: 1px solid var(--gold);
-  padding: 3px 10px;
-  border-radius: 2px;
-  white-space: nowrap;
-}
+/* capabilities */
+.caps{padding-block:104px 112px}
+.caps .lede{color:var(--muted);margin-top:16px;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:56px 40px;margin-top:52px}
+.grid .im{aspect-ratio:16/10.5;position:relative;overflow:hidden;background:linear-gradient(90deg,#3f7be0,#a9c8fb);clip-path:polygon(0 0,100% 0,100% calc(100% - 38px),0 100%)}
+.grid .im div{position:absolute;inset:0;overflow:hidden;clip-path:polygon(0 0,100% 0,100% calc(100% - 42px),0 calc(100% - 4px))}
+.grid img{transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.grid li:hover img{transform:scale(1.05)}
+.grid h3{font-size:26px;line-height:1.18;letter-spacing:-.015em;margin:20px 0 10px}
+.grid p{font-size:16px;color:var(--muted);max-width:31em}
 
-/* HERO */
-.hero {
-  background: var(--navy-deep);
-  padding-block: 84px 68px;
-  position: relative;
-  overflow: hidden;
-}
-.hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(
-    -48deg,
-    transparent,
-    transparent 56px,
-    rgba(201,168,76,.04) 56px,
-    rgba(201,168,76,.04) 57px
-  );
-  pointer-events: none;
-}
-.hero-eyebrow {
-  font-family: var(--display);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: 20px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-.hero-eyebrow::before {
-  content: '';
-  width: 30px;
-  height: 2px;
-  background: var(--gold);
-  flex-shrink: 0;
-}
-h1 {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(3.4rem, 8.5vw, 5.8rem);
-  line-height: .94;
-  letter-spacing: -.01em;
-  text-transform: uppercase;
-  color: #fff;
-  text-wrap: balance;
-  margin-bottom: 28px;
-}
-h1 .accent { color: var(--gold); display: block; }
-.hero-sub {
-  font-size: 1.1rem;
-  font-weight: 300;
-  color: rgba(255,255,255,.7);
-  max-width: 540px;
-  line-height: 1.72;
-  margin-bottom: 40px;
-}
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.chip {
-  font-family: var(--display);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #fff;
-  background: rgba(255,255,255,.08);
-  border: 1px solid rgba(255,255,255,.16);
-  border-radius: 2px;
-  padding: 5px 12px;
-}
-.chip.gold {
-  color: var(--navy-deep);
-  background: var(--gold);
-  border-color: var(--gold);
-}
+/* quality systems */
+.qual{background:var(--navy);color:#fff}
+.qual .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:56px clamp(40px,7vw,120px);align-items:center;padding-block:96px}
+.qual .tx p:not(.label){margin-top:20px;max-width:31em;color:#cfd9ec}
+.qual ul{border-top:1px solid #3a5485}
+.qual li{display:flex;justify-content:space-between;align-items:baseline;gap:24px;padding:21px 0;border-bottom:1px solid #3a5485}
+.qual li b{font:350 27px/1.15 var(--serif);letter-spacing:-.015em}
+.qual li span{font-size:15px;color:#b9c7e2;text-align:right}
 
-/* GOLD RULE */
-.gold-rule {
-  height: 3px;
-  background: linear-gradient(90deg, var(--gold) 0%, rgba(201,168,76,.15) 100%);
-}
-
-/* FACTS BAR */
-.facts-bar {
-  background: var(--navy);
-  padding-block: 38px;
-}
-.facts-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 28px 40px;
-}
-.fact {
-  border-left: 3px solid var(--gold);
-  padding-left: 16px;
-}
-.fact-label {
-  font-family: var(--display);
-  font-size: 0.63rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,.45);
-  margin-bottom: 4px;
-}
-.fact-value {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: .95rem;
-  color: #fff;
-  line-height: 1.3;
-}
-
-/* SECTIONS */
-.section { padding-block: 64px; }
-.section-alt { background: var(--surface); }
-.section-dark {
-  background: var(--navy);
-  color: #fff;
-}
-
-.section-label {
-  font-family: var(--display);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: 10px;
-}
-h2 {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 2.1rem;
-  line-height: 1.08;
-  text-wrap: balance;
-  margin-bottom: 20px;
-  color: var(--fg);
-}
-.section-dark h2 { color: #fff; }
-
-/* OVERVIEW */
-.overview-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 48px 64px;
-  align-items: start;
-}
-.overview-body {
-  font-size: 1rem;
-  color: var(--muted);
-  line-height: 1.78;
-}
-.overview-body p + p { margin-top: 16px; }
-
-.kv-list { display: flex; flex-direction: column; gap: 10px; }
-.kv {
-  display: grid;
-  grid-template-columns: 130px 1fr;
-  gap: 8px;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 10px;
-}
-.kv-key {
-  font-family: var(--display);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
-  padding-top: 2px;
-}
-.kv-val {
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: var(--fg);
-  line-height: 1.5;
-  min-width: 0;
-}
-
-/* COMPETENCIES */
-.comp-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 24px;
-  margin-top: 36px;
-}
-.comp-card {
-  background: rgba(255,255,255,.06);
-  border-top: 3px solid var(--gold);
-  padding: 26px;
-}
-.comp-num {
-  font-family: var(--display);
-  font-size: 2.6rem;
-  font-weight: 800;
-  color: var(--gold);
-  opacity: .3;
-  line-height: 1;
-  margin-bottom: 6px;
-  font-variant-numeric: tabular-nums;
-}
-.comp-title {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: .98rem;
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  margin-bottom: 10px;
-  color: #fff;
-  line-height: 1.25;
-}
-.comp-body {
-  font-size: .86rem;
-  color: rgba(255,255,255,.58);
-  line-height: 1.68;
-}
-
-/* PARTNERS */
-.partners-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px;
-  margin-top: 36px;
-}
-.partner-card {
-  background: var(--bg);
-  border: 1px solid var(--border);
-  padding: 30px;
-}
-.partner-role {
-  font-family: var(--display);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: 6px;
-}
-.partner-name {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: 1.2rem;
-  text-transform: uppercase;
-  letter-spacing: .02em;
-  margin-bottom: 16px;
-  color: var(--fg);
-}
-.partner-body {
-  font-size: .87rem;
-  color: var(--muted);
-  line-height: 1.68;
-  margin-bottom: 18px;
-}
-.cert-list { display: flex; flex-direction: column; gap: 6px; }
-.cert-item {
-  font-size: .84rem;
-  color: var(--fg);
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-.cert-item::before {
-  content: '✓';
-  color: var(--gold);
-  font-weight: 700;
-  flex-shrink: 0;
-}
+/* partners */
+.team{background:var(--mist);padding-block:104px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:48px}
+.pt{background:var(--paper);border-top:5px solid var(--gold);padding:40px clamp(24px,3vw,44px) 40px;display:flex;flex-direction:column}
+.pt.m{border-color:var(--blue)}
+.pill{width:fit-content;font:500 12px/1 var(--sans);text-transform:uppercase;border:1px solid rgba(26,26,26,.45);border-radius:20px;padding:9px 11px}
+.pt .lg{width:176px;height:auto;mix-blend-mode:multiply;margin-top:30px}
+.pt h3{font-size:34px;margin:28px 0 14px}.pt .lg+h3{margin-top:18px}
+/* Carrigon wordmark: black letters, gold star and bars */
+.pl{display:inline-flex;align-items:center;align-self:flex-start;font:700 24px/1.21 Archivo,var(--sans);font-stretch:125%;letter-spacing:.05em;white-space:nowrap}.pl .star{font:700 .85em/1.21 var(--sans);letter-spacing:.08em;margin-right:.02em}.pt .pl{margin-top:30px;color:#000}.pt .pl .star{color:#9a7f48}.pl .c{display:inline-flex;flex-direction:column;gap:.07em}.pl .c i{display:block;height:.26em;border-radius:2px;background:#9a7f48}.pt .pl+h3{margin-top:18px}
+.pt h4{font-size:17px;font-weight:600;line-height:1.35;margin-top:22px}
+.pt h4 span{display:block;font-weight:400;font-size:15px;color:var(--muted)}
+.pt p{font-size:16px;margin-top:8px}
+.nums{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:20px;margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}
+.nums b{display:block;font:350 clamp(32px,3vw,44px)/1 var(--serif);letter-spacing:-.03em;color:var(--blue)}
+.nums span{display:block;font-size:14.5px;line-height:1.35;color:var(--muted);margin-top:8px}
+.ids{margin-top:auto;padding-top:30px}
+.ids div{display:flex;gap:20px;padding:13px 0;border-top:1px solid var(--line);font-size:15.5px}
+.ids dt{width:104px;flex:none;color:var(--muted)}.ids dd{font-weight:500}
+.ids a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--blue)}
 
 /* NAICS */
-.naics-table {
-  width: 100%;
-  border-collapse: collapse;
-  margin-top: 28px;
-}
-.naics-table th {
-  font-family: var(--display);
-  font-size: .66rem;
-  font-weight: 700;
-  letter-spacing: .16em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,.4);
-  text-align: left;
-  padding: 8px 16px;
-  border-bottom: 1px solid rgba(255,255,255,.1);
-}
-.naics-table td {
-  padding: 13px 16px;
-  color: rgba(255,255,255,.8);
-  border-bottom: 1px solid rgba(255,255,255,.07);
-  font-size: .9rem;
-  line-height: 1.45;
-}
-.naics-table td:first-child {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: var(--gold);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
+.naics{padding-block:104px}
+.naics .wrap{display:grid;grid-template-columns:.8fr 1.5fr;gap:48px clamp(40px,6vw,100px)}
+.naics .lede{margin-top:18px;color:var(--muted);max-width:24em}
+.codes{border-top:1px solid var(--line)}
+.codes li{display:flex;gap:24px;align-items:baseline;padding:15px 0;border-bottom:1px solid var(--line);line-height:1.4}
+.codes b{flex:none;width:72px;font-weight:600;font-variant-numeric:tabular-nums}
+.codes .one{background:linear-gradient(90deg,#dbe7fb,transparent);margin-inline:-14px;padding-inline:14px}
+.codes em{margin-left:auto;font:600 12px/1 var(--sans);text-transform:uppercase;color:#fff;background:var(--blue);border-radius:4px;padding:6px 8px}
 
-/* CONTACT */
-.contact-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 32px;
-  margin-top: 36px;
-}
-.contact-card {
-  padding: 28px;
-  border: 1px solid var(--border);
-}
-.contact-name {
-  font-family: var(--display);
-  font-weight: 700;
-  font-size: 1.1rem;
-  text-transform: uppercase;
-  letter-spacing: .04em;
-  margin-bottom: 4px;
-  color: var(--fg);
-}
-.contact-role {
-  font-size: .8rem;
-  color: var(--muted);
-  margin-bottom: 16px;
-  line-height: 1.4;
-}
-.contact-detail {
-  font-size: .88rem;
-  color: var(--fg);
-  line-height: 1.9;
-}
-.contact-detail a,
-.kv-val a {
-  color: inherit;
-  text-decoration: none;
-}
-.contact-detail a:hover,
-.kv-val a:hover { color: var(--gold); }
+/* contact */
+.con{background:#000;color:#fff;display:grid;grid-template-columns:1fr 38%}
+.con .tx{background:var(--night);padding:104px clamp(40px,6vw,96px) 104px max(var(--pad),calc((100vw - 1500px)/2 + var(--pad)))}
+.con .im{position:relative;min-height:340px}.con .im img{position:absolute;inset:0}
+.ppl{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:48px}
+.ppl>div{border-left:3px solid var(--gold);padding-left:20px}.ppl>div+div{border-color:var(--sky)}
+.ppl h3{font-size:27px}.ppl p{font-size:15px;line-height:1.45;color:#c4cad6;margin:6px 0 14px}
+.ppl a{display:block;width:fit-content;padding:6px 0;font-size:16.5px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(143,184,248,.55);overflow-wrap:anywhere}
+.ppl a:hover{color:var(--sky)}
 
-/* FOOTER */
-footer {
-  background: var(--navy-deep);
-  padding-block: 28px;
-}
-.footer-inner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-.footer-logo {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: .95rem;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,.35);
-}
-.footer-logo span { color: var(--gold); }
-.jv-nav-logo, .footer-logo { text-decoration: none; }
-.footer-note {
-  font-size: .75rem;
-  color: rgba(255,255,255,.28);
-}
+footer{background:#000;color:#c9ced8;font-size:14px;border-top:1px solid #22304c}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px 32px;flex-wrap:wrap;padding-block:28px}
+footer .logo{--mark:var(--gold);font-size:20px}footer .logo .s{color:var(--sky)} /* lighter shades to read on black */
+footer ul{display:flex;flex-wrap:wrap;gap:8px 28px}footer li a{display:block;padding:6px 0}footer li a:hover{color:var(--sky)}
+footer p{flex-basis:100%;color:#98a1b2}
 
-/* RESPONSIVE */
-@media (max-width: 640px) {
-  .overview-grid,
-  .partners-grid,
-  .contact-grid { grid-template-columns: 1fr; }
-  .kv { grid-template-columns: 1fr; gap: 2px; }
-  .hero { padding-block: 52px 44px; }
-  h1 { font-size: 3rem; }
-  .facts-grid { grid-template-columns: 1fr 1fr; }
+#menu{margin:0;border:0;width:100%;max-width:none;height:100dvh;max-height:none;background:var(--paper);color:var(--ink);padding:20px var(--pad)}
+#menu .btn{margin-top:24px}
+#menu a:not(.btn){display:block;font:350 34px/1 var(--serif);padding:22px 0;border-bottom:1px solid var(--line)}
+#menu button{margin-left:auto;display:block;width:44px;height:44px;font-size:22px}
+
+@media(max-width:1080px){
+  nav,.bar>.btn{display:none}.burger{display:grid}
+  .facts dl{grid-template-columns:repeat(3,auto);justify-content:space-between}
+  .grid{grid-template-columns:1fr 1fr}
+  .two,.naics .wrap{grid-template-columns:1fr}
+  .con{grid-template-columns:1fr}.con .im{order:-1;min-height:300px}.con .im img{object-position:50% 34%}
 }
-@media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important; }
+@media(max-width:900px){
+  /* the two lines run down the left edge and end at the CarriSys star */
+  .join{padding:64px 0}.join .wrap{display:block}.lines{display:none}
+  .src{display:block;min-height:0}.src>div{padding:0 0 40px 52px}
+  .src>div::before{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:#0b1220;border:3px solid var(--gold);left:2px;top:1px;z-index:1}
+  .src .b::before{border-color:var(--sky);left:20px}
+  .src>div::after{content:"";position:absolute;left:8px;top:16px;bottom:0;width:3px;background:var(--gold)}
+  .src .b::after{left:26px;background:var(--sky)}
+  .src .b{background:linear-gradient(var(--gold),var(--gold)) 8px 0/3px 100% no-repeat}
+  .end{padding-left:66px}.node{left:-6px;top:0;margin:0;width:50px;height:50px;font-size:24px}
+  .join p{max-width:32em}
+  .qual .wrap{grid-template-columns:1fr;padding-block:72px}
+  .over .top{grid-template-columns:1fr}.over .tx{padding:72px var(--pad) 56px}.over .im{min-height:0;aspect-ratio:16/10}
 }
+@media(max-width:760px){
+  header .logo{font-size:1.2rem}header.scrolled .logo{font-size:1.4rem}
+  .stage{justify-content:flex-end;min-height:0}.stage video{object-position:74% 50%}
+  .stage::before{background:linear-gradient(transparent 18%,rgba(3,8,20,.58) 54%,rgba(3,8,20,.90) 80%)}
+  .card{padding:190px var(--pad) 26px}
+  .card p{font-size:16px;margin:12px 0 20px}.card .btns{flex-wrap:nowrap;gap:10px}.card .btn{flex:1 1 auto;padding:0 12px;font-size:15px}
+  .facts{padding:16px 0}.facts dl{grid-template-columns:1fr 1.25fr .85fr;gap:12px 10px}.facts div div{padding-left:8px;border-left-width:2px}.facts dt{font-size:10.5px;margin-bottom:2px}.facts dd{font-size:12.5px}.facts .all{display:none}.facts .few{display:inline}
+  .grid{grid-template-columns:1fr;gap:44px;margin-top:36px}
+  .caps,.team,.naics{padding-block:72px}
+  .qual li{flex-direction:column;gap:4px;padding:18px 0}.qual li span{text-align:left}
+  .pt{padding:30px 22px}.pt h3{font-size:30px}.two{gap:24px;margin-top:36px}.nums{gap:14px}.nums span{font-size:13px}
+  .codes li{gap:14px}.codes b{width:62px}
+  .con .tx{padding:64px var(--pad)}.ppl{grid-template-columns:1fr;gap:36px}
+}
+@media(max-height:760px) and (min-width:761px){.card h1{font-size:clamp(40px,4.4vw,60px)}.card p{margin:16px 0 22px;font-size:17px;line-height:1.5}.facts{padding:20px 0}}
+@media(max-height:700px) and (max-width:760px){.card{padding:110px var(--pad) 20px}.card h1{font-size:38px}.card p{font-size:15px;line-height:1.45;margin:8px 0 16px}.facts{padding:12px 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="ne" viewBox="0 0 12 12"><path d="M1 11 11 1M3 1h8v8" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol></svg>
 
-<!-- CARRISYS NAV -->
-<nav class="jv-nav">
-  <div class="inner">
-    <a class="jv-nav-logo" href="https://carrigon.com">Carri<span>Sys</span> LLC</a>
-    <div class="nav-badge">SBA Mentor-Protégé JV</div>
-  </div>
-</nav>
+<header id="hdr"><div class="wrap bar">
+  <a class="logo" href="#top" aria-label="CarriSys, top of page"><span class="star">★</span><span class="c"><span class="w">C</span></span><span class="w"><span class="fold">ARRI</span></span><span class="s">S<span class="fold">YS</span></span></a>
+  <nav aria-label="Main"><a href="#overview">Overview</a><a href="#capabilities">Capabilities</a><a href="#team">Team</a><a href="#naics">NAICS</a><a href="./">Carrigon</a></nav>
+  <a class="btn blue" href="#contact">Contact <svg aria-hidden="true"><use href="#ne"/></svg></a>
+  <button class="burger" id="burger" aria-label="Open menu"><svg viewBox="0 0 24 14" aria-hidden="true"><path d="M0 1h24M0 13h24" stroke="currentColor" stroke-width="1.6"/></svg></button>
+</div></header>
 
-<!-- HERO -->
-<section class="hero">
-  <div class="inner">
-    <div class="hero-eyebrow">Managing Venturer: Carrigon LLC · VetCert-Verified SDVOSB</div>
-    <h1>
-      Federal IT<br>
-      <span class="accent">Built for VA</span>
-    </h1>
-    <p class="hero-sub">CarriSys is an SBA-approved mentor-protégé joint venture led by Carrigon LLC, a veteran-owned firm, and backed by System Soft Technologies’ enterprise IT delivery and quality processes.</p>
-    <div class="chips">
-      <div class="chip gold">SBA MPA JV</div>
-      <div class="chip">Carrigon: VetCert-Verified SDVOSB</div>
-      <div class="chip">CarriSys UEI RAHTM1K9A2Q4</div>
-      <div class="chip">CAGE 26XS7</div>
-      <div class="chip">Primary NAICS 541512</div>
+<main id="top">
+<div class="first">
+  <section class="stage dark">
+    <video id="vid" autoplay muted loop playsinline poster="assets/cs-hero-poster.jpg?v=3" aria-label="The Washington Monument at dusk, the U.S. East Coast at night from orbit with a pulse over the Washington, D.C. area, software being written and optical fiber carrying light">
+      <source src="assets/cs-hero-720.mp4?v=6" type="video/mp4" media="(max-width:900px)">
+      <source src="assets/cs-hero-1080.mp4?v=6" type="video/mp4">
+    </video>
+    <div class="card">
+      <h1>Federal IT,<br>built for VA.</h1>
+      <p>CarriSys is an SBA-approved mentor-protégé joint venture, led by veteran-owned Carrigon and backed by System Soft Technologies' enterprise IT delivery.</p>
+      <div class="btns"><a class="btn blue" href="#contact">Contact us <svg aria-hidden="true"><use href="#ne"/></svg></a><a class="btn ghost" href="#capabilities">See capabilities</a></div>
     </div>
-  </div>
-</section>
-
-<div class="gold-rule"></div>
-
-<!-- FACTS BAR -->
-<div class="facts-bar">
-  <div class="inner">
-    <div class="facts-grid">
-      <div class="fact">
-        <div class="fact-label">JV Structure</div>
-        <div class="fact-value">SBA-Approved Mentor-Protégé Joint Venture</div>
-      </div>
-      <div class="fact">
-        <div class="fact-label">Managing Venturer</div>
-        <div class="fact-value">Carrigon LLC · VetCert-Verified SDVOSB · SAM.gov Active</div>
-      </div>
-      <div class="fact">
-        <div class="fact-label">CarriSys</div>
-        <div class="fact-value">UEI RAHTM1K9A2Q4 · CAGE 26XS7 · SAM.gov Active</div>
-      </div>
-      <div class="fact">
-        <div class="fact-label">Carrigon</div>
-        <div class="fact-value">UEI YC36ZMSF7SY3 · CAGE 20XF0</div>
-      </div>
-      <div class="fact">
-        <div class="fact-label">Quality &amp; Security (Mentor)</div>
-        <div class="fact-value">CMMI ML3 · ISO/IEC 27001:2022</div>
-      </div>
-    </div>
-  </div>
+  </section>
+  <section class="facts dark" aria-label="Company identifiers"><div class="wrap"><dl>
+    <div><dt>Structure</dt><dd><span class="all">SBA-Approved Mentor-Protégé JV</span><span class="few">SBA MPA JV</span></dd></div>
+    <div><dt>UEI</dt><dd>RAHTM1K9A2Q4</dd></div>
+    <div><dt>CAGE</dt><dd>26XS7</dd></div>
+    <div><dt>SAM.gov</dt><dd>Active</dd></div>
+    <div><dt>Primary NAICS</dt><dd><a href="#naics" style="text-decoration:underline;text-underline-offset:3px">541512</a></dd></div>
+    <div><dt>Location</dt><dd>Reston, VA</dd></div>
+  </dl></div></section>
 </div>
 
-<!-- OVERVIEW -->
-<section class="section">
-  <div class="inner">
-    <div class="section-label">About CarriSys</div>
-    <div class="overview-grid">
-      <div>
-        <h2>Veteran-led.<br>Enterprise-backed.</h2>
-        <div class="overview-body">
-          <p>CarriSys pairs Carrigon’s veteran leadership and understanding of the VA mission with System Soft Technologies’ 25+ years of enterprise IT delivery. Carrigon leads the joint venture as managing venturer. System Soft serves as mentor under an SBA-approved Mentor-Protégé Agreement, contributing delivery processes, quality systems and technical depth.</p>
-          <p>Together, the JV offers federal agencies a veteran-led team with mature processes for software engineering, IT operations, program management and AI governance.</p>
-        </div>
-      </div>
-      <div class="kv-list">
-        <div class="kv">
-          <div class="kv-key">Entity Type</div>
-          <div class="kv-val">SBA-Approved Mentor-Protégé Joint Venture</div>
-        </div>
-        <div class="kv">
-          <div class="kv-key">Focus</div>
-          <div class="kv-val">Department of Veterans Affairs · Federal IT</div>
-        </div>
-        <div class="kv">
-          <div class="kv-key">Managing Venturer</div>
-          <div class="kv-val">Carrigon LLC (VetCert-Verified SDVOSB)</div>
-        </div>
-        <div class="kv">
-          <div class="kv-key">Mentor</div>
-          <div class="kv-val">System Soft Technologies LLC</div>
-        </div>
-        <div class="kv">
-          <div class="kv-key">Locations</div>
-          <div class="kv-val">Ashburn, VA</div>
-        </div>
-      </div>
+<section class="over" id="overview"><div class="top">
+  <div class="tx">
+    <p class="label">About CarriSys</p>
+    <h2>Veteran-led.<br>Enterprise-backed.</h2>
+    <p>CarriSys pairs Carrigon's veteran leadership and understanding of the VA mission with System Soft Technologies' 25+ years of enterprise IT delivery.</p>
+    <p>Together, we offer federal agencies a veteran-led team with mature processes for software engineering, IT operations, program management and AI governance.</p>
+  </div>
+  <div class="im"><img src="assets/cs-columns.jpg" alt="" loading="lazy"></div>
+</div></section>
+
+<section class="join dark" aria-label="How the joint venture is built"><div class="wrap">
+  <div class="src">
+    <div class="a"><small>Managing venturer</small><h3>Carrigon LLC</h3><p>A VetCert-Verified SDVOSB that leads the joint venture.</p></div>
+    <div class="b"><small>Mentor</small><h3>System Soft Technologies</h3><p>Contributes delivery processes, quality systems and technical depth.</p></div>
+  </div>
+  <div class="lines" aria-hidden="true"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path stroke="#d4bf91" d="M0 25H18C52 25 46 49.4 80 49.4H100"/><path stroke="#8fb8f8" d="M0 75H18C52 75 46 50.6 80 50.6H100"/></svg></div>
+  <div class="end"><span class="node" aria-hidden="true">★</span><small>One accountable team</small><h3>CarriSys LLC</h3><p>Focused on the Department of Veterans Affairs and federal IT.</p></div>
+</div></section>
+
+<section class="caps" id="capabilities"><div class="wrap">
+  <p class="label">Core competencies</p>
+  <h2>What we bring to the mission</h2>
+  <ul class="grid">
+    <li><div class="im"><div><img src="assets/systemsoft.jpg" alt="" loading="lazy" style="object-position:50% 45%"></div></div><h3>IT Staffing &amp; Workforce Solutions</h3><p>Qualified IT professionals for program offices: software engineers, program support, data management, help desk and technical specialists.</p></li>
+    <li><div class="im"><div><img src="assets/cs-training.jpg" alt="" loading="lazy"></div></div><h3>Program &amp; Change Management</h3><p>PMO setup, stakeholder alignment, user adoption for system rollouts (including EHR modernization) and OKR-based performance tracking.</p></li>
+    <li><div class="im"><div><img src="assets/cs-software.jpg" alt="" loading="lazy"></div></div><h3>Software Engineering &amp; IT Modernization</h3><p>Full-stack and portal development, API design, DevOps and CI/CD, containers, and Azure and AWS cloud.</p></li>
+    <li><div class="im"><div><img src="assets/cs-datacenter.jpg" alt="" loading="lazy"></div></div><h3>IT Operations &amp; Service Delivery</h3><p>Tier 1–3 service desk, configuration management, endpoint deployment, identity administration and release management.</p></li>
+    <li><div class="im"><div><img src="assets/cs-vault.jpg" alt="" loading="lazy"></div></div><h3>Cybersecurity &amp; Compliance Support</h3><p>RMF and ATO support, cloud security assessments and zero-trust advisory, delivered under ISO/IEC 27001:2022-certified processes.</p></li>
+    <li><div class="im"><div><img src="assets/cs-processor.jpg" alt="" loading="lazy"></div></div><h3>AI Governance &amp; Oversight</h3><p>Governance aligned to OMB M-25-21 and NIST AI RMF 1.0: use-case inventories, risk records, human oversight and AI bills of materials.</p></li>
+  </ul>
+</div></section>
+
+<section class="qual dark"><div class="wrap">
+  <div class="tx"><p class="label">Quality &amp; security</p><h2>Proven processes from day one</h2><p>These credentials are held by our mentor, System Soft Technologies, which brings its quality systems to the joint venture.</p></div>
+  <ul>
+    <li><b>CMMI Maturity Level 3</b><span>Process maturity</span></li>
+    <li><b>ISO/IEC 27001:2022</b><span>Information security</span></li>
+    <li><b>ISO/IEC 20000-1:2018</b><span>IT service management</span></li>
+    <li><b>ISO 9001:2015</b><span>Quality management</span></li>
+  </ul>
+</div></section>
+
+<section class="team" id="team"><div class="wrap">
+  <p class="label">Joint venture partners</p>
+  <h2>The team behind CarriSys</h2>
+  <div class="two">
+    <article class="pt">
+      <span class="pill">Managing venturer</span>
+      <span class="pl" aria-hidden="true"><span class="star">★</span><span class="c"><i></i>C<i></i></span>ARRIGON</span>
+      <h3>Carrigon LLC</h3>
+      <h4>Michael Carrion<span>Owner &amp; Managing Partner</span></h4>
+      <p>West Point graduate, combat-deployed U.S. Army commander and former ROTC military history instructor. He has facilitated planning events for 700+ participants and coached teams to 25%+ OKR improvement.</p>
+      <h4>Gabriel Gonzales<span>Chief Technology Officer</span></h4>
+      <p>Data scientist and quantitative risk analyst with more than five years of experience building data pipelines, machine learning models and credit risk analytics at enterprise scale. Leads technical strategy and solution architecture for CarriSys pursuits.</p>
+      <dl class="ids"><div><dt>Certification</dt><dd>VetCert-Verified SDVOSB</dd></div><div><dt>UEI</dt><dd>YC36ZMSF7SY3</dd></div><div><dt>CAGE</dt><dd>20XF0</dd></div><div><dt>Website</dt><dd><a href="./">carrigon.com</a></dd></div></dl>
+    </article>
+    <article class="pt m">
+      <span class="pill">Mentor</span>
+      <img class="lg" src="assets/systemsoft-logo.png" alt="" width="200" height="42">
+      <h3>System Soft Technologies LLC</h3>
+      <p>An enterprise IT services firm headquartered in Tampa, Florida, serving as mentor under an SBA-approved Mentor-Protégé Agreement.</p>
+      <div class="nums"><div><b>1999</b><span>Year founded</span></div><div><b>500+</b><span>IT professionals</span></div><div><b>$65M+</b><span>Annual revenue</span></div></div>
+      <dl class="ids"><div><dt>Certification</dt><dd>NMSDC-certified minority business enterprise</dd></div><div><dt>Location</dt><dd>Tampa, FL</dd></div><div><dt>Website</dt><dd><a href="https://sstech.us/" target="_blank" rel="noopener">sstech.us</a></dd></div></dl>
+    </article>
+  </div>
+</div></section>
+
+<section class="naics" id="naics"><div class="wrap">
+  <div><p class="label">Contracting categories</p><h2>NAICS codes</h2><p class="lede">Primary code 541512, with six more across IT, consulting, logistics and training.</p></div>
+  <ul class="codes">
+    <li class="one"><b>541512</b><span>Computer Systems Design Services</span><em>Primary</em></li>
+    <li><b>541511</b><span>Custom Computer Programming Services</span></li>
+    <li><b>541519</b><span>Other Computer Related Services</span></li>
+    <li><b>541611</b><span>Administrative Management and General Management Consulting Services</span></li>
+    <li><b>541614</b><span>Process, Physical Distribution, and Logistics Consulting Services</span></li>
+    <li><b>611430</b><span>Professional and Management Development Training</span></li>
+    <li><b>611699</b><span>All Other Miscellaneous Schools and Instruction</span></li>
+  </ul>
+</div></section>
+
+<section class="con dark" id="contact">
+  <div class="tx"><p class="label">Get in touch</p><h2>Talk to the people who lead the work.</h2>
+    <div class="ppl">
+      <div><h3>Michael Carrion</h3><p>Owner &amp; Managing Partner<br>Carrigon LLC</p><a href="tel:+17874318929">+1 (787) 431-8929</a><a href="mailto:m.carrion@carrigon.com">m.carrion@carrigon.com</a></div>
+      <div><h3>Sunil Mallavarapu</h3><p>COO<br>System Soft Technologies LLC</p><a href="tel:+12029307287">+1 (202) 930-7287</a><a href="mailto:sunil@sstech.us">sunil@sstech.us</a></div>
     </div>
   </div>
+  <div class="im"><img src="assets/cs-flag.jpg" alt="Close-up of embroidered stars on an American flag" loading="lazy"></div>
 </section>
+</main>
 
-<!-- COMPETENCIES -->
-<section class="section section-dark">
-  <div class="inner">
-    <div class="section-label">What We Do</div>
-    <h2>Core Competencies</h2>
-    <div class="comp-grid">
-      <div class="comp-card">
-        <div class="comp-num">01</div>
-        <div class="comp-title">IT Staffing &amp; Workforce Solutions</div>
-        <div class="comp-body">Qualified IT professionals for program offices: software engineers, program support, data management, help desk and technical specialists.</div>
-      </div>
-      <div class="comp-card">
-        <div class="comp-num">02</div>
-        <div class="comp-title">Program &amp; Change Management</div>
-        <div class="comp-body">PMO setup, stakeholder alignment, user adoption for system rollouts (including EHR modernization) and OKR-based performance tracking.</div>
-      </div>
-      <div class="comp-card">
-        <div class="comp-num">03</div>
-        <div class="comp-title">Software Engineering &amp; IT Modernization</div>
-        <div class="comp-body">Full-stack and portal development, API design, DevOps and CI/CD, containers, and Azure and AWS cloud.</div>
-      </div>
-      <div class="comp-card">
-        <div class="comp-num">04</div>
-        <div class="comp-title">IT Operations &amp; Service Delivery</div>
-        <div class="comp-body">Tier 1–3 service desk, configuration management, endpoint deployment, identity administration and release management.</div>
-      </div>
-      <div class="comp-card">
-        <div class="comp-num">05</div>
-        <div class="comp-title">Cybersecurity &amp; Compliance Support</div>
-        <div class="comp-body">RMF and ATO support, cloud security assessments and zero-trust advisory, delivered under ISO/IEC 27001:2022-certified processes.</div>
-      </div>
-      <div class="comp-card">
-        <div class="comp-num">06</div>
-        <div class="comp-title">AI Governance &amp; Oversight</div>
-        <div class="comp-body">Governance aligned to OMB M-25-21 and NIST AI RMF 1.0: use-case inventories, risk records, human oversight and AI bills of materials.</div>
-      </div>
-    </div>
-  </div>
-</section>
+<footer class="dark"><div class="wrap">
+  <a class="logo" href="#top" aria-label="Back to top"><span class="star">★</span><span class="c"><span class="w">C</span></span><span class="w">ARRI</span><span class="s">SYS</span></a>
+  <ul><li><a href="#overview">Overview</a></li><li><a href="#capabilities">Capabilities</a></li><li><a href="#team">Team</a></li><li><a href="#naics">NAICS</a></li><li><a href="./">Carrigon</a></li><li><a href="privacy.html">Privacy Policy</a></li></ul>
+  <p>© 2026 CarriSys LLC. SBA-approved mentor-protégé joint venture. Managing venturer: Carrigon LLC, VetCert-Verified SDVOSB.</p>
+</div></footer>
 
-<!-- PARTNERS -->
-<section class="section section-alt">
-  <div class="inner">
-    <div class="section-label">Joint Venture Partners</div>
-    <h2>The team behind CarriSys</h2>
-    <div class="partners-grid">
-      <div class="partner-card">
-        <div class="partner-role">Managing Venturer · VetCert-Verified SDVOSB</div>
-        <div class="partner-name">Carrigon LLC</div>
-        <div class="partner-body">
-          <p><strong>Michael Carrion, Owner &amp; Managing Partner.</strong> West Point graduate, combat-deployed U.S. Army Commander, and former ROTC Military History Instructor. Mr. Carrion has facilitated planning events for 700+ participants and coached teams to 25%+ OKR improvement. His background maps directly to VA's most complex delivery challenges: multi-stakeholder program management and workforce adoption at scale.</p>
-          <p style="margin-top:12px"><strong>Gabriel Gonzales, Chief Technology Officer.</strong> Gabe is a data scientist and quantitative risk analyst with more than five years of experience building data pipelines, machine learning models and credit risk analytics at enterprise scale. He leads technical strategy and solution architecture for CarriSys pursuits, with hands-on depth in Python, Snowflake, Apache Airflow, cloud platforms and Power BI.</p>
-        </div>
-        <div class="kv-list">
-          <div class="kv">
-            <div class="kv-key">UEI</div>
-            <div class="kv-val">YC36ZMSF7SY3</div>
-          </div>
-          <div class="kv">
-            <div class="kv-key">CAGE</div>
-            <div class="kv-val">20XF0</div>
-          </div>
-          <div class="kv">
-            <div class="kv-key">Address</div>
-            <div class="kv-val">22477 Foundation Dr, Ashburn, VA 20148</div>
-          </div>
-          <div class="kv">
-            <div class="kv-key">Website</div>
-            <div class="kv-val"><a href="index.html">carrigon.com</a></div>
-          </div>
-        </div>
-      </div>
-      <div class="partner-card">
-        <div class="partner-role">Mentor Partner</div>
-        <div class="partner-name">System Soft Technologies LLC</div>
-        <div class="partner-body">System Soft Technologies is an enterprise IT services firm founded in 1999 and headquartered in Tampa, FL, with 500+ IT professionals and $65M+ in annual revenue. It is NMSDC-certified as a minority business enterprise.</div>
-        <div class="cert-list">
-          <div class="cert-item">CMMI Maturity Level 3 (CMMI ML3)</div>
-          <div class="cert-item">ISO/IEC 20000-1:2018</div>
-          <div class="cert-item">ISO/IEC 27001:2022</div>
-          <div class="cert-item">ISO 9001:2015</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+<dialog id="menu" aria-label="Menu"><button aria-label="Close menu">✕</button><a href="#overview">Overview</a><a href="#capabilities">Capabilities</a><a href="#team">Team</a><a href="#naics">NAICS</a><a href="./">Carrigon</a><a class="btn blue" href="#contact">Contact <svg aria-hidden="true"><use href="#ne"/></svg></a></dialog>
 
-<!-- NAICS -->
-<section class="section section-dark">
-  <div class="inner">
-    <div class="section-label">Contracting Categories</div>
-    <h2>NAICS Codes</h2>
-    <div style="overflow-x:auto;">
-      <table class="naics-table">
-        <thead>
-          <tr>
-            <th>Code</th>
-            <th>Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr><td>541512</td><td>Computer Systems Design Services <span style="color:rgba(255,255,255,.35);font-size:.82em">(primary)</span></td></tr>
-          <tr><td>541511</td><td>Custom Computer Programming Services</td></tr>
-          <tr><td>541519</td><td>Other Computer Related Services</td></tr>
-          <tr><td>541611</td><td>Administrative Management &amp; General Management Consulting</td></tr>
-          <tr><td>541613</td><td>Marketing Consulting Services</td></tr>
-          <tr><td>541614</td><td>Process, Physical Distribution &amp; Logistics Consulting</td></tr>
-          <tr><td>541810</td><td>Advertising Agencies</td></tr>
-          <tr><td>541910</td><td>Marketing Research &amp; Public Opinion Polling</td></tr>
-          <tr><td>611430</td><td>Professional &amp; Management Development Training</td></tr>
-          <tr><td>611699</td><td>All Other Miscellaneous Schools &amp; Instruction</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-
-<!-- CONTACT -->
-<section class="section" id="contact">
-  <div class="inner">
-    <div class="section-label">Get in Touch</div>
-    <h2>Contact</h2>
-    <div class="contact-grid">
-      <div class="contact-card">
-        <div class="contact-name">Michael Carrion</div>
-        <div class="contact-role">Owner &amp; Managing Partner — Carrigon LLC</div>
-        <div class="contact-detail">
-          <a href="tel:+17874318929">+1 (787) 431-8929</a><br>
-          <a href="mailto:m.carrion@carrigon.com">m.carrion@carrigon.com</a><br>
-          <a href="index.html">carrigon.com</a>
-        </div>
-      </div>
-      <div class="contact-card">
-        <div class="contact-name">Sunil Mallavarapu</div>
-        <div class="contact-role">COO — System Soft Technologies LLC</div>
-        <div class="contact-detail"><a href="tel:+12029307287">+1 (202) 930-7287</a></div>
-        <div class="contact-detail"><a href="mailto:sunil@sstech.us">sunil@sstech.us</a></div>
-        <div class="contact-detail"><a href="https://sstech.us/" target="_blank" rel="noopener noreferrer">sstech.us</a></div>
-      </div>
-      <!-- TODO: Business Development contact. Add name and CarriSys email, then uncomment.
-      <div class="contact-card">
-        <div class="contact-name">[Name]</div>
-        <div class="contact-role">Business Development — CarriSys LLC</div>
-        <div class="contact-detail"><a href="mailto:[email]">[email]</a></div>
-      </div>
-      -->
-    </div>
-  </div>
-</section>
-
-<!-- FOOTER -->
-<footer>
-  <div class="inner footer-inner">
-    <a class="footer-logo" href="https://carrigon.com">Carri<span>Sys</span> LLC</a>
-    <div class="footer-note">CarriSys LLC · SBA-Approved Mentor-Protégé Joint Venture · Managing Venturer: Carrigon LLC, VetCert-Verified SDVOSB</div>
-  </div>
-</footer>
-
-
+<script>
+const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches,mn=$('#menu');
+$('#burger').onclick=()=>mn.showModal();mn.onclick=e=>{if(e.target.closest('a,button'))mn.close()};
+if(calm){const v=$('#vid');v.removeAttribute('autoplay');v.pause()}
+// header collapses; the two partner lines draw toward CarriSys as the band scrolls into view
+const jn=$('.join');let q=0;
+const tick=()=>{q=0;$('#hdr').classList.toggle('scrolled',scrollY>60);
+if(!calm){const b=jn.getBoundingClientRect();jn.style.setProperty('--p',Math.min(1,Math.max(0,(innerHeight*.92-b.top)/(b.height*.95))))}};
+const ask=()=>{q||(q=requestAnimationFrame(tick))};addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);tick();
+</script>
 </body>
 </html>

@@ -1,2074 +1,551 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Carrigon — Mission-Driven IT Consulting</title>
-  <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
-  <style>
-    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    html, body {
-      width: 100%;
-      overflow-x: hidden;
-      background: #fff;
-      color: #1a1a1a;
-      font-family: 'Inter', sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* NAV */
-    nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 100;
-      height: 88px;
-      background: #000;
-      border-bottom: none;
-    }
-
-    .nav-inner {
-      max-width: 1196px; /* 1100px content + 48px side padding, matches sections below */
-      margin: 0 auto;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 48px;
-    }
-
-    .nav-logo {
-      font-size: 1.98rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #d4bf91;
-      text-decoration: none;
-      transition: font-size 0.4s ease;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    nav.scrolled .nav-logo {
-      font-size: 2.31rem;
-    }
-
-    .logo-collapse {
-      display: inline-block;
-      max-width: 120px;
-      overflow: hidden;
-      white-space: nowrap;
-      vertical-align: bottom;
-      opacity: 1;
-      transition: max-width 0.45s ease, opacity 0.35s ease;
-    }
-
-    nav.scrolled .logo-collapse {
-      max-width: 0;
-      opacity: 0;
-    }
-
-    .logo-tick {
-      color: #fff;
-      font-weight: 700;
-      font-family: 'Inter', sans-serif;
-      margin: 0 2px;
-    }
-
-    .logo-star {
-      color: #d5d5d7;
-      font-size: 0.85em;
-      margin-right: 0.02em;
-    }
-
-    .logo-c-stack {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: stretch;
-      justify-content: center;
-      gap: 0.07em;
-    }
-
-    .logo-bar {
-      display: block;
-      width: 100%;
-      height: 0.26em;
-      background: #d5d5d7;
-      border-radius: 2px;
-      flex-shrink: 0;
-    }
-
-    .nav-logo > span:last-child {
-      display: inline-block;
-      margin-left: 0;
-      transition: margin-left 0.45s ease;
-    }
-
-    nav.scrolled .nav-logo > span:last-child {
-      margin-left: -0.18em;
-    }
-
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 36px;
-      list-style: none;
-    }
-
-    .nav-links a {
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: #fff;
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-
-    .nav-links a:hover { color: #d4bf91; }
-
-    .nav-cta {
-      display: inline-block;
-      padding: 8px 20px;
-      background: #2f372f;
-      color: #fff !important;
-      border: none;
-      border-radius: 0;
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      text-decoration: none;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.14);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .nav-cta::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-color: #d4bf91;
-      z-index: -1;
-      transform: translateX(-100%);
-      transition: transform 0.35s ease-in-out;
-    }
-
-    .nav-cta:hover {
-      color: #2f372f !important;
-      transform: translateY(-2px);
-      animation: goldBorderPulse 1.6s ease-out infinite;
-    }
-
-    .nav-cta:hover::before { transform: translateX(0); }
-
-    /* HERO */
-    .hero-wrapper {
-      position: relative;
-      width: 100%;
-      min-height: 100vh;
-      overflow: hidden;
-    }
-
-    .hero-bg-video {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: 0;
-      filter: contrast(1.08) saturate(1.15);
-    }
-
-    .hero-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(100deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.1) 100%);
-      z-index: 1;
-    }
-
-    /* Dark gray hero with a 50-star field.
-       Tune the background and --hero-star to adjust the look. */
-    .hero-wrapper {
-      background: #1c1c1c;
-      --hero-star: #272727;
-      --hero-line: #272727;
-    }
-
-    .hero-flag {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      display: block;
-    }
-
-    .hero-flag-stars use { fill: var(--hero-star); }
-
-    /* Faint dashed connections that blink, staggered so they twinkle rather than flash together */
-    .hero-flag-lines line {
-      stroke: var(--hero-line);
-      stroke-width: 1.5;
-      stroke-dasharray: 5 7;
-      vector-effect: non-scaling-stroke;
-      animation: lineBlink 4s ease-in-out infinite;
-    }
-
-    .hero-flag-lines line:nth-child(3n+1) { animation-delay: -1.3s; }
-    .hero-flag-lines line:nth-child(3n+2) { animation-delay: -2.6s; }
-    .hero-flag-lines line:nth-child(7n)   { animation-duration: 5.5s; }
-    .hero-flag-lines line:nth-child(5n)   { animation-duration: 3.2s; }
-
-    @keyframes lineBlink {
-      0%, 100% { opacity: 0.15; }
-      50%      { opacity: 1; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .hero-flag-lines line { animation: none; }
-    }
-
-    .hero {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      min-height: 100vh;
-      background: transparent;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-      padding: 128px 48px 40px; /* 88px header + 40px, so content is centered below the header */
-      max-width: 1196px;
-      margin: 0 auto;
-      box-sizing: border-box;
-    }
-
-    .hero-content {
-      flex: 1 1 0;
-      text-align: left;
-      max-width: 760px;
-    }
-
-    .tech-badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 20px;
-    }
-
-    .tech-badge {
-      font-family: 'Inter', sans-serif;
-      font-size: 0.7rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #555;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      padding: 5px 10px;
-      background: rgba(255,255,255,0.6);
-    }
-
-    .hero-highlight {
-      border-radius: 4px;
-      padding: 0 6px;
-      background-image: linear-gradient(to right, #d4bf91, #f1e4c7);
-      color: #2f372f;
-    }
-
-    .hero-label {
-      display: inline-block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #888;
-      margin-bottom: 20px;
-    }
-
-    .hero-headline {
-      font-size: clamp(3.36rem, 6vw, 4.8rem);
-      font-weight: 900;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      color: #1a1a1a;
-      margin-bottom: 14px;
-    }
-
-    .hero-subline {
-      font-size: clamp(0.95rem, 3vw, 1.1rem);
-      font-weight: 400;
-      line-height: 1.6;
-      color: rgba(255,255,255,0.85);
-      max-width: 480px;
-      margin: 0 0 36px;
-    }
-
-    .hero-media {
-      flex: 0 0 400px;
-      max-width: 400px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .hero-badge-standalone {
-      width: 100%;
-      max-width: 300px;
-      height: auto;
-      display: block;
-      border-radius: 10px;
-      filter: drop-shadow(0 20px 45px rgba(0,0,0,0.3));
-    }
-
-    .hero-media-frost {
-      display: none;
-    }
-
-
-    .hero-media-frost.scrolled { opacity: 1; }
-
-    /* SIDE NAV */
-    .side-nav {
-      position: fixed !important;
-      left: 24px !important;
-      right: auto !important;
-      top: 50% !important;
-      transform: translateY(-50%) !important;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      background: none !important;
-    }
-
-    .side-nav-item {
-      position: relative;
-      display: flex;
-      align-items: center;
-      cursor: pointer;
-    }
-
-    .side-nav-node {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      border: 2px solid #d4bf91;
-      background: transparent;
-      transition: background 0.3s ease, transform 0.3s ease;
-    }
-
-    @keyframes nodePulse {
-      0%   { box-shadow: 0 0 0 0 rgba(212,191,145,0.6); }
-      70%  { box-shadow: 0 0 0 8px rgba(212,191,145,0); }
-      100% { box-shadow: 0 0 0 0 rgba(212,191,145,0); }
-    }
-
-    .side-nav-item.active .side-nav-node {
-      background: #d4bf91;
-      transform: scale(1.2);
-      animation: nodePulse 1.8s ease-out infinite;
-    }
-
-    .side-nav-label {
-      position: absolute;
-      left: 18px;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.6rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #d4bf91;
-      opacity: 0;
-      white-space: nowrap;
-      transition: opacity 0.2s;
-      pointer-events: none;
-    }
-
-    .side-nav-item:hover .side-nav-label {
-      opacity: 1;
-      padding: 4px 8px;
-    }
-
-    .side-nav-item:hover .side-nav-node {
-      background: #2f372f;
-      border-color: #2f372f;
-    }
-
-    .side-nav-line {
-      width: 2px;
-      height: 56px;
-      background: rgba(212,191,145,0.5);
-      border-radius: 1px;
-    }
-
-    @media (max-width: 768px) { .side-nav { display: none; } }
-
-
-    .sdvosb-badge {
-      position: absolute;
-      bottom: 16px;
-      left: 16px;
-      width: 110px;
-      max-width: 32%;
-      height: auto;
-      z-index: 5;
-      border-radius: 8px;
-      box-shadow: 0 6px 24px rgba(0,0,0,0.35);
-      transition: transform 0.3s ease;
-    }
-
-    .sdvosb-badge:hover {
-      transform: translateY(-3px) scale(1.03);
-    }
-
-    .sdvosb-below {
-      margin-top: 12px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #2f372f;
-      text-align: center;
-      width: 100%;
-      line-height: 1.2;
-    }
-
-    .sdvosb-label {
-      margin-top: 14px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #2f372f;
-      text-align: center;
-    }
-
-    .hero-media-label {
-      position: absolute;
-      top: 16px;
-      left: 16px;
-      padding: 0;
-      background: none;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #fff;
-      line-height: 1;
-    }
-
-    .label-full {
-      display: block;
-      font-size: 2.75rem;
-      max-height: 200px;
-      overflow: hidden;
-      opacity: 1;
-      transition: max-height 0.45s ease, opacity 0.35s ease;
-    }
-
-    @keyframes shimmer {
-      0%   { background-position: -200% center; }
-      100% { background-position: 200% center; }
-    }
-
-    .label-short {
-      display: inline-block;
-      font-size: 1.5rem;
-      letter-spacing: 0.12em;
-      text-indent: 0;
-      color: #d4bf91;
-      background: rgba(0,0,0,0.45);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      padding: 14px 28px;
-      border-radius: 12px;
-      position: relative;
-      overflow: hidden;
-      max-height: 0;
-      opacity: 0;
-      transition: max-height 0.45s ease, opacity 0.35s ease;
-    }
-
-    .label-short::after {
-      content: '';
-      position: absolute;
-      top: 0; left: 0;
-      width: 100%; height: 100%;
-      background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.18) 50%, transparent 60%);
-      background-size: 200% 100%;
-      animation: shimmer 6s infinite;
-      pointer-events: none;
-    }
-
-    .hero-media-label.scrolled .label-full {
-      max-height: 0;
-      opacity: 0;
-    }
-
-    .hero-media-label.scrolled .label-short {
-      max-height: 8rem;
-      opacity: 1;
-      text-align: center;
-    }
-
-    /* SERVICES SECTION */
-    .services {
-      background-color: #221f20;
-      background-image: linear-gradient(180deg, #000000 0%, #221f20 100%);
-      padding: 80px 48px;
-    }
-
-    .section-header {
-      text-align: center;
-      max-width: 640px;
-      margin: 0 auto 3rem;
-    }
-
-    .eyebrow {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #000000;
-      border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(255,255,255,0.08);
-      border-radius: 4px;
-      padding: 4px 12px;
-      margin-bottom: 1.1rem;
-    }
-
-    .section-title {
-      font-family: 'Inter', sans-serif;
-      font-size: clamp(28px, 4vw, 40px);
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      line-height: 1.15;
-      color: #000000;
-      margin-bottom: 0.9rem;
-    }
-
-    .section-title span { color: #000000; }
-
-    .section-sub {
-      font-size: 15px;
-      color: rgba(255,255,255,0.7);
-      line-height: 1.7;
-      font-family: 'Barlow', sans-serif;
-    }
-
-    .cta-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-
-    @media (max-width: 900px) { .cta-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (max-width: 560px) { .cta-grid { grid-template-columns: 1fr; } }
-
-    .cta-card {
-      background: rgba(47,55,47,0.55);
-      border: 1px solid rgba(212,191,145,0.18);
-      border-radius: 10px;
-      padding: 1.4rem 1.35rem 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      text-decoration: none;
-      color: inherit;
-      transition: border-color 0.2s, background 0.2s, transform 0.15s;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .cta-card::after {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, #d4bf91, transparent);
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
-
-    .cta-card:hover {
-      border-color: #d4bf91;
-      background: #d4bf91;
-      transform: translateY(-2px);
-      animation: goldBorderPulse 1.6s ease-out infinite;
-    }
-
-    .cta-card:hover::after { opacity: 1; }
-    .cta-card:hover .card-title { color: #000000; }
-    .cta-card:hover .card-desc { color: #221f20; }
-    .cta-card:hover .card-naics { color: rgba(47,55,47,0.5); }
-    .cta-card:hover .card-icon { border-color: rgba(47,55,47,0.25); background: rgba(47,55,47,0.1); }
-    .cta-card:hover .card-icon svg { stroke: #2f372f; }
-
-    .card-icon {
-      width: 40px; height: 40px;
-      border-radius: 8px;
-      border: 1px solid rgba(212,191,145,0.28);
-      background: rgba(212,191,145,0.12);
-      display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .card-icon svg {
-      width: 20px; height: 20px;
-      stroke: #d4bf91;
-      fill: none;
-      stroke-width: 1.6;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-
-    .card-naics {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: rgba(241,228,199,0.38);
-      font-family: 'Barlow', sans-serif;
-    }
-
-    .card-title {
-      font-family: 'Inter', sans-serif;
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      color: #f1e4c7;
-      line-height: 1.2;
-    }
-
-    .card-desc {
-      font-size: 13px;
-      color: rgba(241,228,199,0.65);
-      line-height: 1.6;
-      flex: 1;
-      font-family: 'Barlow', sans-serif;
-    }
-
-    /* CTA SECTION */
-    .cta-section {
-      background: #fff !important;
-      padding: 80px 48px;
-      text-align: center;
-    }
-
-    #contact-cta {
-      min-height: 55vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding-bottom: 160px;
-      text-align: center;
-      background-image: linear-gradient(180deg, #2f372f 0%, #000000 100%);
-    }
-
-    .contact-cta-panel {
-      background: rgba(0,0,0,0.55);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      padding: 48px 56px;
-      max-width: 640px;
-    }
-
-    .partner-logo-card {
-      background: #fff;
-      border-radius: 10px;
-      padding: 36px 44px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      text-decoration: none;
-      transition: box-shadow 0.2s, transform 0.2s;
-    }
-
-    .partner-logo-card:hover {
-      transform: translateY(-2px);
-    }
-
-    .partner-logo-card img {
-      max-height: 100px;
-      width: auto;
-      max-width: 100%;
-      display: block;
-    }
-
-    .hero-cta-row {
-      display: flex;
-      align-items: center;
-      flex-wrap: nowrap;
-      gap: 16px;
-      margin-top: 16px;
-    }
-
-    .hero-cert-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 20px;
-      background: #fff;
-      border: none;
-      border-radius: 0;
-      text-decoration: none;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.14);
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .hero-cert-badge::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-color: #0A3161;
-      z-index: -1;
-      transform: translateX(-100%);
-      transition: transform 0.35s ease-in-out;
-    }
-
-    .hero-cert-badge:hover {
-      transform: translateY(-2px);
-      animation: goldBorderPulse 1.6s ease-out infinite;
-    }
-
-    .hero-cert-badge:hover::before { transform: translateX(0); }
-
-    .hero-cert-badge:hover .hero-cert-badge-star {
-      color: #d4bf91;
-    }
-
-    .hero-cert-badge:hover .hero-cert-badge-text {
-      color: #fff;
-    }
-
-    .hero-cert-badge-star {
-      color: #B31942;
-      font-size: 1.1rem;
-      line-height: 1;
-      flex-shrink: 0;
-      transition: color 0.2s ease;
-    }
-
-    .hero-cert-badge-text {
-      font-family: 'Inter', sans-serif;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: #0A3161;
-      line-height: 1.3;
-      transition: color 0.2s ease;
-    }
-
-    .cta-services-btn {
-      display: inline-flex;
-      align-items: center;
-      padding: 12px 28px;
-      background: #2f372f;
-      color: #fff;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      border: none;
-      border-radius: 0;
-      cursor: pointer;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.14);
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-      text-decoration: none;
-    }
-
-    .cta-services-btn::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-color: #d4bf91;
-      z-index: -1;
-      transform: translateX(-100%);
-      transition: transform 0.35s ease-in-out;
-    }
-
-    .cta-services-btn:hover {
-      color: #000;
-      transform: translateY(-2px);
-      animation: goldBorderPulse 1.6s ease-out infinite;
-    }
-
-    .cta-services-btn:hover::before { transform: translateX(0); }
-
-    .cta-jv-btn {
-      background: #182f5a;
-      color: #fff;
-    }
-
-    .cta-jv-btn::before { background-color: #d4bf91; }
-
-    .cta-jv-btn:hover { color: #000; }
-
-    .partners-learn-more { margin-top: 28px; }
-
-    /* Hero CarriSys JV button: red star, CarriSys-logo gold on hover */
-    /* "SYS" in the CarriSys logo gold; darkens on the gold hover so it stays readable */
-    .btn-sys {
-      color: #c9a84c;
-      transition: color 0.2s ease;
-    }
-
-    .hero-jv-btn:hover .btn-sys { color: #0d1e3c; }
-    /* Matches the 1px border on Explore Services so both hero buttons are the same height */
-    .hero-jv-btn { border: 1px solid #182f5a; }
-
-    /* Gray button with a black border */
-    .cta-ghost-btn {
-      background: #3a3a3a;
-      border: 1px solid #000;
-      box-shadow: none;
-    }
-
-    /* SDVOSB accent above the hero headline (SVG, so one shimmer sweeps the whole thing) */
-    .hero-accent {
-      display: block;
-      width: 100%;
-      max-width: 340px;
-      height: auto;
-      margin-bottom: 22px;
-      overflow: visible;
-    }
-
-    .hero-accent text {
-      font-family: 'Inter', sans-serif;
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .hero-accent-shine { display: none; }
-    }
-
-    .cta-inner {
-      max-width: 640px;
-      margin: 0 auto;
-    }
-
-    .about-inner {
-      max-width: 1100px;
-    }
-
-    /* Gold line between sections, same gradient as the IT Consulting highlight */
-    #services,
-    #coming-soon,
-    #partners,
-    #contact-cta,
-    footer {
-      border-top: 3px solid transparent;
-      border-image: linear-gradient(to right, #d4bf91, #f1e4c7) 1;
-    }
-
-    .section-divider {
-      max-width: 1100px;
-      margin: 0 auto;
-      border-top: 1px solid #d4bf91;
-    }
-
-    .about-grid {
-      display: flex;
-      align-items: center;
-      gap: 72px;
-      text-align: left;
-    }
-
-    .about-text {
-      flex: 1 1 0;
-      min-width: 0;
-    }
-
-    .about-text p + p {
-      margin-top: 16px;
-    }
-
-    .about-badge {
-      flex: 0 0 320px;
-      display: flex;
-      justify-content: center;
-    }
-
-    .about-badge img {
-      width: 100%;
-      max-width: 320px;
-      height: auto;
-    }
-
-    @media (max-width: 900px) {
-      .about-grid {
-        flex-direction: column;
-        align-items: flex-start;
-        text-align: left;
-        gap: 40px;
-      }
-      .about-badge { flex: 0 0 auto; max-width: 240px; justify-content: flex-start; }
-      /* System Soft logo only shows beside the text, never stacked under it */
-      .partners-logo { display: none; }
-    }
-
-    .cta-section .section-label {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #888;
-      margin-bottom: 16px;
-      font-family: 'Inter', sans-serif;
-    }
-
-    .cta-section .section-heading {
-      font-family: 'Inter', sans-serif;
-      font-size: clamp(1.8rem, 3.5vw, 2.8rem);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: #000;
-      margin: 0 auto 20px;
-      max-width: 100%;
-      line-height: 1.15;
-    }
-
-    .cta-section p {
-      font-size: 1.05rem;
-      font-weight: 400;
-      line-height: 1.7;
-      color: #000;
-      font-family: 'Inter', sans-serif;
-    }
-
-    /* FOOTER */
-    footer {
-      background: #080808;
-      padding: 48px 48px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 36px;
-    }
-
-    .footer-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 40px;
-    }
-
-    .footer-logo {
-      font-size: 1.3rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #d4bf91;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .footer-columns {
-      display: flex;
-      gap: 64px;
-      flex-wrap: wrap;
-    }
-
-    .footer-col-title {
-      font-family: 'Inter', sans-serif;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #d4bf91;
-      margin-bottom: 14px;
-    }
-
-    .footer-col-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      font-size: 0.8rem;
-      color: #888;
-    }
-
-    .footer-col-list a {
-      font-size: 0.8rem;
-      color: #888;
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-
-    .footer-col-list a:hover { color: #d4bf91; }
-
-    .footer-bottom {
-      background: #2f372f;
-      padding: 16px 24px;
-      text-align: center;
-    }
-
-    .footer-bottom-copy {
-      font-size: 0.75rem;
-      letter-spacing: 0.02em;
-      color: rgba(255,255,255,0.65);
-    }
-
-    /* CONTACT MODAL */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.6);
-      z-index: 999;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal {
-      background: #fff;
-      border-radius: 12px;
-      width: 100%;
-      max-width: 520px;
-      overflow: hidden;
-      box-shadow: 0 24px 80px rgba(0,0,0,0.25);
-      animation: modalIn 0.25s ease;
-    }
-
-    @keyframes modalIn {
-      from { opacity: 0; transform: translateY(16px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes goldBorderPulse {
-      0%   { box-shadow: 0 8px 24px rgba(0,0,0,0.2), 0 0 0 0 rgba(212,191,145,0.7); }
-      70%  { box-shadow: 0 8px 24px rgba(0,0,0,0.2), 0 0 0 8px rgba(212,191,145,0); }
-      100% { box-shadow: 0 8px 24px rgba(0,0,0,0.2), 0 0 0 0 rgba(212,191,145,0); }
-    }
-
-    .modal-header {
-      background: #221f20;
-      padding: 24px 28px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .modal-header h3 {
-      font-size: 1rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #d4bf91;
-    }
-
-    .modal-close {
-      background: none;
-      border: none;
-      color: #888;
-      font-size: 1.4rem;
-      cursor: pointer;
-      line-height: 1;
-      padding: 0;
-      transition: color 0.2s;
-    }
-
-    .modal-close:hover { color: #fff; }
-
-    .modal-body {
-      padding: 28px;
-    }
-
-    .naics-toggle-wrap {
-      text-align: center;
-      margin-top: 40px;
-    }
-
-    .naics-toggle-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 32px;
-      background: #182f5a;
-      color: #fff;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.85rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      border: none;
-      border-radius: 0;
-      cursor: pointer;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.14);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-    }
-
-    .naics-toggle-btn::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-color: #d4bf91;
-      z-index: -1;
-      transform: translateX(-100%);
-      transition: transform 0.35s ease-in-out;
-    }
-
-    .naics-toggle-btn:hover {
-      color: #000;
-      transform: translateY(-2px);
-      animation: goldBorderPulse 1.6s ease-out infinite;
-    }
-
-    .naics-toggle-btn:hover::before { transform: translateX(0); }
-    .naics-toggle-btn svg { color: #B31942; transition: color 0.2s ease; }
-    .naics-toggle-btn:hover svg { color: inherit; }
-
-    .naics-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-family: 'Inter', sans-serif;
-    }
-
-    .naics-table th, .naics-table td {
-      text-align: left;
-      padding: 10px 12px;
-      font-size: 0.85rem;
-      border-bottom: 1px solid #e5e5e5;
-    }
-
-    .naics-table th {
-      font-size: 0.7rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #888;
-      background: #f5f5f5;
-      position: sticky;
-      top: 0;
-    }
-
-    .naics-table td:first-child {
-      font-weight: 700;
-      color: #2f372f;
-      white-space: nowrap;
-    }
-
-    .naics-table tbody tr:hover { background: rgba(212,191,145,0.08); }
-
-    .modal-field {
-      margin-bottom: 16px;
-    }
-
-    .modal-field label {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #888;
-      margin-bottom: 6px;
-    }
-
-    .modal-field input,
-    .modal-field textarea {
-      width: 100%;
-      padding: 11px 14px;
-      background: #f5f5f5;
-      border: 1px solid #d8d8d8;
-      border-radius: 6px;
-      color: #1a1a1a;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.9rem;
-      outline: none;
-      transition: border-color 0.2s, background 0.2s;
-      resize: none;
-    }
-
-    .modal-field input:focus,
-    .modal-field textarea:focus {
-      border-color: #bbb;
-      background: #fff;
-    }
-
-    .modal-submit {
-      width: 100%;
-      padding: 13px;
-      background: #2f372f;
-      border: none;
-      border-radius: 0;
-      color: #fff;
-      font-family: 'Inter', sans-serif;
-      font-size: 0.875rem;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 8px;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-    }
-
-    .modal-submit::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background-color: #d4bf91;
-      z-index: -1;
-      transform: translateX(-100%);
-      transition: transform 0.35s ease-in-out;
-    }
-
-    .modal-submit:hover {
-      color: #000;
-      transform: translateY(-2px);
-      animation: goldBorderPulse 1.6s ease-out infinite;
-    }
-
-    .modal-submit:hover::before { transform: translateX(0); }
-
-    .modal-fallback {
-      text-align: center;
-      margin-top: 16px;
-      font-size: 0.8rem;
-      color: #888;
-    }
-
-    .modal-success-overlay {
-      display: none;
-      position: absolute;
-      inset: 0;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 28px;
-      background: rgba(255,255,255,0.72);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      animation: modalIn 0.3s ease;
-    }
-
-    .modal-success-overlay.show { display: flex; }
-
-    .modal-success-check {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      background: #2f372f;
-      color: #d4bf91;
-      font-size: 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 18px;
-    }
-
-    .modal-success-thanks {
-      font-family: 'Inter', sans-serif;
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: #1a1a1a;
-      margin-bottom: 8px;
-    }
-
-    .modal-success-sub {
-      font-size: 0.9rem;
-      color: #444;
-    }
-
-    .modal-fallback a {
-      color: #d4bf91;
-      text-decoration: none;
-      font-weight: 500;
-      transition: color 0.2s;
-    }
-
-    .modal-fallback a:hover { color: #b89a5a; }
-
-    /* RESPONSIVE */
-    /* HAMBURGER */
-    .hamburger {
-      display: none;
-      flex-direction: column;
-      justify-content: center;
-      gap: 5px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 6px;
-      z-index: 101;
-    }
-
-    .hamburger span {
-      display: block;
-      width: 22px;
-      height: 2px;
-      background: #fff;
-      border-radius: 2px;
-      transition: transform 0.3s ease, opacity 0.3s ease;
-    }
-
-    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-    .hamburger.open span:nth-child(2) { opacity: 0; }
-    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-    /* MOBILE MENU */
-    .mobile-menu {
-      display: none;
-      position: fixed;
-      top: 88px;
-      left: 0; right: 0; bottom: 0;
-      background: #000;
-      z-index: 98;
-      padding: 12px 0 20px;
-      border-top: 1px solid #222;
-      transform: translateY(-110%);
-      transition: transform 0.35s ease;
-      flex-direction: column;
-      justify-content: flex-start;
-    }
-
-    .mobile-menu.open { transform: translateY(0); }
-
-    .mobile-menu ul { list-style: none; text-align: center; }
-
-    .mobile-menu ul li a {
-      display: block;
-      padding: 14px 24px;
-      color: #fff;
-      text-decoration: none;
-      font-size: 0.95rem;
-      font-weight: 500;
-      letter-spacing: 0.04em;
-      text-align: center;
-      transition: color 0.2s, padding-left 0.2s;
-    }
-
-    .mobile-menu ul li a:hover { color: #d4bf91; }
-
-    .mobile-menu .nav-cta {
-      display: block;
-      width: 100%;
-      box-sizing: border-box;
-      margin-top: 10px;
-    }
-
-    @media (max-width: 900px) {
-      .hero {
-        flex-direction: column;
-        align-items: flex-start;
-        justify-content: center;
-        padding: 128px 48px 40px;
-        gap: 32px;
-      }
-      .hero-content {
-        text-align: left;
-        align-items: flex-start;
-      }
-      .hero-cta-row { justify-content: flex-start; flex-wrap: nowrap; margin: 16px 0 0; }
-
-      /* Everything left-aligned on smaller screens */
-      .section-header { text-align: left; margin: 0 0 2rem; }
-      .naics-toggle-wrap { text-align: left; }
-      #contact-cta { align-items: flex-start; text-align: left; }
-      .hero-cta-row .cta-services-btn,
-      .hero-cta-row .hero-cert-badge {
-        box-sizing: border-box;
-        width: 184px;
-        justify-content: center;
-      }
-      .hero-cta-row .hero-cert-badge {
-        padding-left: 14px;
-        padding-right: 14px;
-      }
-      .hero-media {
-        flex: none;
-        max-width: 480px;
-        width: 90%;
-        margin: 0 auto;
-      }
-    }
-
-    @media (max-width: 768px) {
-      .nav-inner { padding: 0 20px; }
-      .nav-links { display: none !important; }
-      .hamburger { display: flex; }
-      .mobile-menu { display: flex; }
-      .nav-logo { font-size: 1.2rem; }
-      nav.scrolled .nav-logo { font-size: 1.4rem; }
-      /* Full-screen hero on phones; svh keeps it from jumping as the browser bar hides */
-      .hero-wrapper,
-      .hero { min-height: 100vh; min-height: 100svh; }
-      .hero { padding: 128px 20px 40px; gap: 50px; }
-      .hero-content { text-align: left; align-items: flex-start; flex: none; }
-      .hero-headline { font-size: clamp(2.4rem, 9.6vw, 3.6rem); }
-      .hero-subline { margin: 0 0 36px; }
-      .hero-cta-row { justify-content: flex-start; flex-wrap: nowrap; margin: 16px 0 0; }
-      /* Hero buttons share the row equally so they stay side by side */
-      .hero-cta-row { gap: 12px; width: 100%; max-width: 400px; }
-      .hero-cta-row .cta-services-btn {
-        flex: 1 1 0;
-        width: auto;
-        min-width: 0;
-        padding: 12px 8px;
-        font-size: 0.7rem;
-        white-space: nowrap;
-      }
-      .mobile-menu ul,
-      .mobile-menu ul li a { text-align: left; }
-      .mobile-menu ul li a { padding-left: 20px; padding-right: 20px; }
-      .services, .cta-section { padding: 60px 20px; }
-      .cta-section { padding: 80px 20px; }
-      #contact-cta { padding-bottom: 100px; }
-      .contact-cta-panel { padding: 32px 24px; }
-      footer { padding: 32px 20px 20px; gap: 24px; }
-      .footer-top { flex-direction: column; align-items: flex-start; gap: 40px; }
-      .footer-columns { gap: 40px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.1); width: 100%; }
-      .modal { margin: 0 16px; }
-    }
-
-    @media (max-width: 480px) {
-      .hero-headline { font-size: clamp(2.16rem, 8.4vw, 2.88rem); }
-      .label-full { font-size: 1.8rem; }
-      .label-short { font-size: 2.8rem; letter-spacing: 0.25em; }
-      .cta-grid { gap: 12px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carrigon | Veteran-Owned Federal IT Consulting</title>
+<meta name="description" content="Carrigon is a Service-Disabled Veteran-Owned Small Business delivering IT, cybersecurity, data and management consulting to federal agencies.">
+<!-- link preview for LinkedIn, email and messaging apps; addresses are the launch locations -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Carrigon">
+<meta property="og:url" content="https://carrigon.com/">
+<meta property="og:title" content="Carrigon | Veteran-Owned Federal IT Consulting">
+<meta property="og:description" content="A VetCert-Verified SDVOSB delivering IT, cybersecurity, data and management consulting to federal agencies.">
+<meta property="og:image" content="https://carrigon.com/assets/share-carrigon.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Carrigon: Veteran-owned. Mission-driven. IT and management consulting for federal agencies. The U.S. Capitol and American flag.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://carrigon.com/">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- contact form: same EmailJS + reCAPTCHA setup as the live site -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700&family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,350;8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#d4bf91; --pale:#f1e4c7; --olive:#2f372f; --ink:#1a1a1a; --black:#000;
+  --paper:#fbf8f1; --sand:#ebe4d4; --line:#d3cab6; --muted:#5f5a4f;
+  --serif:'Source Serif 4',Georgia,serif; --sans:'Inter',system-ui,sans-serif;
+  --pad:clamp(20px,4vw,58px);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--sans);letter-spacing:-.012em;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img,video{display:block;width:100%;height:100%;object-fit:cover}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;letter-spacing:inherit}
+:focus-visible{outline:2px solid #8a6f35;outline-offset:3px}
+.dark :focus-visible{outline-color:var(--pale)}
+h1,h2,h3{font-family:var(--serif);font-weight:350;letter-spacing:-.025em;line-height:1.1;text-wrap:balance}
+h2{font-size:clamp(38px,4.45vw,64px)}
+.wrap{max-width:1500px;margin:0 auto;padding-inline:var(--pad)}
+.label{font:500 13px/1 var(--sans);text-transform:uppercase;letter-spacing:.01em}
+/* section labels: gold highlight (gold end kept deeper so it holds on the sand background) */
+main .label{width:fit-content;padding:7px 10px;border-radius:4px;background:linear-gradient(90deg,var(--gold),#e6d4a6);color:var(--olive);font-weight:600}
+
+/* buttons */
+.btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:12px;height:48px;padding:0 25px;border-radius:6px;border:1px solid var(--ink);font-weight:500;font-size:16px;white-space:nowrap;transition:background-color .25s ease,color .25s ease,border-color .25s ease}
+.btn svg{width:13px;height:13px;transition:transform .25s ease}
+.btn:hover svg{transform:translate(2px,-2px)}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.solid{background:var(--ink);color:var(--paper)}
+.btn.solid:hover{background:var(--olive);border-color:var(--olive)}
+/* gold: white fades in on hover (gradients cannot animate themselves) */
+.btn.gold{background:linear-gradient(90deg,var(--gold),var(--pale));border-color:transparent;color:var(--ink)}
+.btn.gold::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:#fff;opacity:0;transition:opacity .25s ease}
+.btn.gold:hover{background:linear-gradient(90deg,var(--gold),var(--pale));color:var(--ink)}.btn.gold:hover::before{opacity:1}
+.btn.ghost{border-color:rgba(241,228,199,.55);color:#fff}
+@media(hover:hover){.btn.ghost:hover{background:var(--pale);color:var(--ink)}}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.circ{flex:none;width:48px;height:48px;border-radius:6px;border:1px solid var(--line);display:grid;place-items:center;transition:background .25s,color .25s,border-color .25s,transform .3s}
+.circ svg{width:17px;height:17px}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:var(--black);color:#fff}
+.bar{display:flex;align-items:center;justify-content:space-between;height:88px}
+.logo{display:inline-flex;align-items:center;font:700 25px/1.21 Archivo,var(--sans);font-stretch:125%;letter-spacing:.05em}
+.logo .star{font:700 .85em/1.21 var(--sans);letter-spacing:.08em;margin-right:.04em}
+.logo .c{display:inline-flex;flex-direction:column;gap:.07em}
+.logo .c i{display:block;height:.26em;border-radius:2px;background:currentColor}
+.logo .star,.logo .c i{color:#8b8b8d}
+.logo .w{color:#9a7f48}
+.dark .logo .w{color:var(--gold)} .dark .logo .star,.dark .logo .c i{color:#d5d5d7}
+/* original Carrigon header logo: full name at the top, collapses to star-C-G on scroll */
+header .logo{font-size:1.8rem;transition:font-size .4s ease}
+header.scrolled .logo{font-size:2.1rem}
+header .logo .star{margin-right:.02em}
+.fold{display:inline-block;max-width:120px;overflow:hidden;white-space:nowrap;vertical-align:bottom;transition:max-width .45s ease,opacity .35s ease}
+header.scrolled .fold{max-width:0;opacity:0}
+.logo .g{color:var(--pale);transition:margin-left .45s ease}
+header.scrolled .logo .g{margin-left:-.01em}
+header .btn.solid{background:var(--paper);border-color:var(--paper);color:var(--ink)}
+header .btn.solid:hover{background:var(--pale);border-color:var(--pale)}
+nav{display:flex;gap:36px;margin:0 40px 0 auto} /* menu sits on the right, beside Contact */
+nav a{font-size:15px;padding:8px 0;background:linear-gradient(var(--gold),var(--gold)) 0 100%/0 2px no-repeat;transition:background-size .3s}
+nav a:hover{background-size:100% 2px;color:var(--gold)}
+.burger{display:none;width:48px;height:48px;place-items:center}
+.burger svg{width:24px}
+
+/* hero */
+/* hero + identifier band fill the first screen exactly; the band also sticks to the screen's bottom edge when a screen is too short for both */
+.first{display:flex;flex-direction:column;min-height:calc(100svh - 88px)}
+.first .hero{flex:1;display:flex}
+.first .facts{position:sticky;bottom:0;z-index:5}
+.stage{position:relative;flex:1;min-height:390px;background:#1c1c1c;overflow:hidden}
+.stage video{position:absolute;right:0;top:0;width:66%;height:100%}
+/* black panel runs on from the header; its slanted gold edge echoes the wipes in the video */
+.card{--g:5px;--in:polygon(0 0,calc(100% - var(--g)) 0,calc(74% - var(--g)) 100%,0 100%);position:absolute;inset:0 auto 0 0;width:56%;color:#fff;background:linear-gradient(var(--pale),var(--gold));clip-path:polygon(0 0,100% 0,74% 100%,0 100%);
+  display:flex;flex-direction:column;justify-content:center;padding:40px 13% 56px max(var(--pad),calc((100vw - 1500px)/2 + var(--pad)))}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(118deg,#000 12%,#121212 48%,#2e2e2e 100%);clip-path:var(--in)}
+.card>*{position:relative}
+.card h1{font-size:clamp(42px,5.2vw,80px);line-height:1.02}
+.card p{margin:24px 0 34px;font-size:18px;line-height:1.55;max-width:27em;color:rgba(255,255,255,.88)}
+
+/* chevron rule between sections */
+
+.head{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.head>div p.label{margin-bottom:26px}
+.head .side{border-left:1px solid var(--line);padding-left:17px;font-size:17.5px;max-width:37em}
+
+/* company identifiers, after the facts bar on the CarriSys page */
+.facts{background:var(--olive);color:#fff;padding:30px 0}
+.facts .few{display:none}
+.facts dl{display:grid;grid-template-columns:1.35fr 1.15fr .7fr 1fr 1.6fr 1fr;gap:28px 32px}
+.facts div div{border-left:3px solid var(--gold);padding-left:15px}
+.facts dt{font-size:12px;line-height:1.3;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:#c9c8bd;margin-bottom:5px}
+.facts dd{font-size:16px;line-height:1.35;font-weight:600}
+
+/* about: flag photo lines up with the foot of the hero's slanted edge, then a plotted route */
+.about{background:var(--sand)}
+.about .top{display:grid;grid-template-columns:41.44% 1fr}
+.about .flag{position:relative;min-height:600px}
+.about .flag>img{position:absolute;inset:0;object-position:40% 38%}
+.about .badge{position:absolute;right:-46px;bottom:56px;width:108px;padding:9px;background:#fff;box-shadow:0 10px 30px rgba(26,26,26,.22)}
+.about .badge img{height:auto}
+.about .tx{align-self:center;padding:96px max(var(--pad),calc((100vw - 1500px)/2 + var(--pad))) 96px clamp(84px,8.5vw,136px)}
+.about h2{margin:26px 0 24px}
+.about .tx p:not(.label){max-width:35em}
+.about .tx p+p{margin-top:14px}
+.about .btns{margin-top:32px}
+.way{--route:var(--gold);--dx:0px;color:#fff;background:linear-gradient(118deg,#000 12%,#121212 48%,#2e2e2e 100%);padding:64px 0 72px;position:relative;overflow:hidden}
+.way::before{content:"";position:absolute;inset:0 -34vw 0 0;min-width:calc(100% + 170px);background:url(assets/contours.svg?v=2) 50% 40%/max(100%,1500px) auto;transform:translate3d(var(--dx),0,0)}
+.way .wrap{position:relative}
+/* script adds .drift: the route is wider than the screen and slides left with the scroll */
+@media(min-width:901px){.way.drift ol{width:132%;transform:translate3d(var(--dx),0,0)}}
+.way ol{list-style:none;position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:0 40px}
+.way .path{position:absolute;left:9px;top:0;width:calc(100% + 40px);height:120px;overflow:visible}
+.way .path path{fill:none;stroke:var(--route);stroke-width:2.5;stroke-dasharray:9 7;vector-effect:non-scaling-stroke}
+.way li{position:relative;padding-top:144px}
+.way .pt{position:absolute;left:0;top:calc(var(--y) - 9px);width:18px;height:18px;border-radius:50%;background:#0d0d0d;border:3px solid var(--gold)}
+.way .end{left:-14px;top:calc(var(--y) - 23px);width:46px;height:46px;border-width:2px;background:#161616;display:grid;place-items:center;font:400 25px/1 var(--sans);color:var(--gold)}
+.way .end::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid var(--gold);opacity:0}
+@media(prefers-reduced-motion:no-preference){.way .end::after{animation:pulse 2.2s ease-out infinite}}
+@keyframes pulse{0%{transform:scale(1);opacity:.85}75%,100%{transform:scale(1.75);opacity:0}}
+.way h3{font-size:27px;margin-bottom:8px}
+.way li p{font-size:16px;line-height:1.5;color:#c9c5bb;max-width:17em}
+
+/* capabilities */
+.caps{padding-block:96px 104px}
+/* one list, one picture: the open item's .view fills the right side (phones: it opens under its name) */
+.deck{position:relative;padding-right:calc(56% + clamp(20px,3.2vw,52px));min-height:660px}
+.deck h2{font-size:clamp(38px,3.9vw,56px);margin:24px 0 16px}
+.deck .lede{color:var(--muted)}
+.pick{list-style:none;margin-top:34px;border-top:1px solid var(--line);overflow-anchor:none}
+.pick>li{border-bottom:1px solid var(--line)}
+.pick h3{font-size:24px;line-height:1.2;letter-spacing:-.015em}
+.pick button{position:relative;display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:66px;padding:14px 0;text-align:left;color:var(--muted);transition:color .2s,padding .3s}
+.pick button::before{content:"";position:absolute;left:0;top:16px;bottom:16px;width:3px;background:var(--gold);transform:scaleY(0);transition:transform .3s}
+.pick button span{font:400 17px/1 var(--sans);color:#a5874a;opacity:0;transition:opacity .2s}
+.pick button:hover{color:var(--ink)}
+.pick .on button{color:var(--ink);padding-left:18px}
+.pick .on button::before{transform:none}.pick .on button span{opacity:1}
+.view{position:absolute;top:0;bottom:0;right:0;width:56%;display:flex;flex-direction:column;background:#000;color:#fff;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.on .view{opacity:1;visibility:visible;transition:opacity .4s}
+.view img{flex:1;min-height:0;height:0}
+/* same slanted gold edge as the hero */
+.view .tx{position:relative;margin-top:-64px;padding:92px 40px 36px;background:var(--gold);clip-path:polygon(0 60px,100% 0,100% 100%,0 100%);isolation:isolate}
+.view .tx::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(118deg,#000 12%,#121212 48%,#2e2e2e 100%);clip-path:polygon(0 64px,100% 4px,100% 100%,0 100%)}
+.view p{font-size:19px;line-height:1.5;max-width:32em}
+.codes{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:22px}
+.codes b{font-size:12px;font-weight:500;letter-spacing:.06em;color:#c9c8bd}
+.codes ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.codes li{border:1px solid rgba(212,191,145,.55);border-radius:4px;padding:4px 10px;font-size:14.5px;font-weight:500;color:var(--pale)}
+
+/* every NAICS code, folded away under the capabilities */
+.naics{margin-top:44px}
+.naics .btn{background:var(--olive);border-color:var(--olive);color:var(--paper)}
+.naics .btn:hover{background:var(--ink);border-color:var(--ink)}
+.naics .btn i{position:relative;width:13px;height:13px}
+.naics .btn i::before,.naics .btn i::after{content:"";position:absolute;left:0;right:0;top:6px;height:1.5px;background:currentColor;transition:transform .3s}
+.naics .btn i::after{transform:rotate(90deg)}.naics.open .btn i::after{transform:none}
+.naics .sheet{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s,visibility 0s .4s}
+.naics.open .sheet{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .4s}
+.naics ul{overflow:hidden;min-height:0;list-style:none;columns:2;column-gap:clamp(32px,5vw,80px)}
+.naics li{display:flex;gap:24px;align-items:baseline;break-inside:avoid;padding:17px 0;border-bottom:1px solid var(--line);line-height:1.4}
+.naics li b{flex:none;width:72px;font-weight:600;font-variant-numeric:tabular-nums}
+.naics li span{color:var(--muted)}
+.naics ul::before{content:"";display:block;column-span:all;height:20px}
+
+/* statements */
+/* faint staggered flag stars, as in the live site's hero; fill-opacity sets how visible they are */
+.say{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='206' height='130'%3E%3Cg fill='%23fff' fill-opacity='.026'%3E%3Cpolygon transform='translate(51.5 32.5)' points='0,-24 5.4,-7.4 22.8,-7.4 8.7,2.8 14.1,19.4 0,9.2 -14.1,19.4 -8.7,2.8 -22.8,-7.4 -5.4,-7.4'/%3E%3Cpolygon transform='translate(154.5 97.5)' points='0,-24 5.4,-7.4 22.8,-7.4 8.7,2.8 14.1,19.4 0,9.2 -14.1,19.4 -8.7,2.8 -22.8,-7.4 -5.4,-7.4'/%3E%3C/g%3E%3C/svg%3E") 50% 50%;color:#fff;padding:96px 0 72px}
+.say .in{display:grid;grid-template-columns:312px 1fr;gap:40px;max-width:1180px;margin:0 auto;padding-inline:var(--pad);align-items:start}
+.say .pic{aspect-ratio:312/416;position:relative}
+.say .pic img{position:absolute;inset:0;opacity:0;transition:opacity .6s}
+.say .pic img.on{opacity:1}
+.say .txt{display:grid;padding-top:34px}
+.say .s{grid-area:1/1;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+.say .s.on{opacity:1;visibility:visible}
+.say .s svg{width:32px;color:var(--gold);margin-bottom:36px}
+.say .s p.q{font:350 clamp(24px,2.35vw,34px)/1.32 var(--serif);letter-spacing:-.015em;text-wrap:pretty}
+.say .s p.by{margin-top:38px;display:flex;align-items:center;gap:11px;font-size:16px;flex-wrap:wrap}
+.say .s p.by b{font-weight:600}.say .s p.by i{width:9px;height:9px;background:var(--gold)}
+.ctl{display:flex;justify-content:space-between;align-items:center;margin-top:56px}
+.ctl .n{font-size:14px;min-width:110px;color:#a8a294}.ctl .n b{color:#fff;font-weight:600}
+.ctl .p{width:min(312px,40%);height:3px;background:#3d3d3d;position:relative}
+.ctl .p span{position:absolute;inset:0 auto 0 0;background:var(--gold);transition:left .4s}
+.ctl .a{display:flex;gap:12px;min-width:110px;justify-content:flex-end}
+.ctl .circ{border-color:#4a4a4a}.ctl .circ:hover{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+
+/* partners */
+.part{background:var(--sand);padding-block:clamp(72px,8vw,112px) 96px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:30px}
+.pc{display:grid;grid-template-columns:1fr 1fr;min-height:442px;background:var(--gold)}
+.pc+.pc{background:var(--paper)}
+.pc .im{overflow:hidden;position:relative}.pc .im img{position:absolute;inset:0;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.pc:hover .im img{transform:scale(1.05)}
+.pc .tx{padding:44px 24px 26px;display:flex;flex-direction:column}
+.pc .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:auto}
+.pill{font:500 12px/1 var(--sans);text-transform:uppercase;border:1px solid rgba(26,26,26,.45);border-radius:20px;padding:9px 11px}
+.pc h3{font-size:25px;line-height:1.18;margin-top:56px}
+.pc .lg{width:176px;mix-blend-mode:multiply;height:auto;object-fit:contain;margin-top:40px}.pc .lg+h3{margin-top:22px}
+/* partner wordmark: one-color on the gold card, SYS stays blue */
+.pl{display:inline-flex;align-items:center;align-self:flex-start;font:700 24px/1.21 Archivo,var(--sans);font-stretch:125%;letter-spacing:.05em;white-space:nowrap}.pl .star{font:700 .85em/1.21 var(--sans);letter-spacing:.08em;margin-right:.02em}.pc .pl{margin-top:40px;color:var(--olive)}.pc .pl .s{color:#1f56b5}.pc .pl+h3{margin-top:22px}
+.pc p{font-size:16px;line-height:1.5;margin:14px 0 18px}
+.pc .go{display:inline-flex;gap:13px;align-items:center;font-size:16px}.pc .go svg{width:12px}
+/* card links hover like the header menu: color change + underline drawn left to right (deep gold on cream, army green on the gold card, where gold would vanish) */
+.pc .go{--hc:#9a7f48;align-self:flex-start;padding:6px 0;background:linear-gradient(var(--hc),var(--hc)) 0 100%/0 2px no-repeat;transition:background-size .3s,color .3s}.pc:first-child .go{--hc:var(--olive)}
+.pc:hover .go{background-size:100% 2px;color:var(--hc)}.pc .go svg{transition:transform .3s}.pc:hover .go svg{transform:translate(2px,-2px)}
+
+/* insights */
+.ins{padding-top:104px;padding-bottom:110px}
+.ins .head .side{display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:none}
+.feat{display:grid;grid-template-columns:617fr 630fr;gap:70px;margin-top:56px;padding-bottom:40px;border-bottom:1px solid var(--line)}
+.feat .im{aspect-ratio:617/462}
+.meta{display:flex;align-items:center;gap:10px;font:500 13px/1 var(--sans);text-transform:uppercase;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:500}.meta i{width:22px;height:1px;background:var(--line)}
+.feat h3{font-size:clamp(30px,2.8vw,40px);line-height:1.18;margin:30px 0 24px}
+.feat .tx{padding-top:24px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:40px}
+.three .im{aspect-ratio:410/270;margin-bottom:24px}
+.three h3{font-size:24px;line-height:1.25;margin-top:18px;letter-spacing:-.015em}
+
+/* cta + footer */
+.cta{background:var(--olive);color:#fff;position:relative;overflow:hidden}
+.cta .wrap{padding-block:120px 108px;position:relative}
+.cta h2{max-width:10.5em;margin-bottom:34px}
+.cta>svg{position:absolute;right:0;top:0;width:56%;height:100%;color:#56604f}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px;padding-block:80px 46px}
+footer .cols>div{position:relative;padding-top:24px}
+.fc::before{content:'';position:absolute;top:0;left:0;right:14px;height:1px;background:var(--line)}.fc::after{content:'';position:absolute;top:0;right:14px;width:27px;height:1px;background:var(--line);transform-origin:100% 0;transform:translateX(0) rotate(237deg)}
+footer .label{color:var(--muted);margin-bottom:30px}
+footer li{list-style:none;margin-bottom:16px;font-size:15px}
+footer li a:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--gold);text-decoration-thickness:2px}
+.mail{border-block:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:24px 0;margin-bottom:40px}
+.mail .label{margin-bottom:14px}
+.mail a{display:inline-flex;align-items:center;gap:16px;font:350 25px/1.2 var(--serif)}
+.mail a:hover .circ{background:var(--ink);color:var(--paper)}
+.legal{background:var(--black);color:#d9d5cb;font-size:14px}
+.pv{display:inline-block;margin-left:18px;padding:6px 0;text-decoration:underline;text-underline-offset:4px}.pv:hover{color:var(--gold)}@media(max-width:480px){.pv{display:block;width:fit-content;margin:4px 0 0}}
+.legal .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;min-height:80px;padding-block:20px}
+
+/* dialog */
+#careers p{margin-top:14px}#careers a{text-decoration:underline;text-underline-offset:3px}
+dialog{margin:auto;border:0;width:min(560px,calc(100% - 32px));background:var(--paper);color:var(--ink);padding:44px;border-top:5px solid var(--gold)}
+dialog::backdrop{background:rgba(0,0,0,.62)}
+dialog h2{font-size:40px;margin-bottom:10px}
+dialog .x{position:absolute;right:18px;top:18px;width:44px;height:44px;font-size:22px}
+dialog label{display:block;font-size:14px;font-weight:500;margin-top:18px}
+dialog input,dialog textarea{width:100%;margin-top:6px;padding:12px 14px;font:400 16px/1.4 var(--sans);border:1px solid #a89f8a;background:#fff;color:var(--ink);border-radius:0}
+dialog .btn{margin-top:24px}
+.cap{margin-top:22px;min-height:78px}
+.fst{font-size:14px;margin-top:14px;color:var(--muted)}.fst.bad{color:#a3372b}
+dialog .alt{font-size:14px;color:var(--muted);margin-top:20px}dialog .alt a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.btn:disabled{opacity:.6;cursor:progress}
+#fok p{margin:12px 0 4px}
+@media(max-width:400px){.cap{transform:scale(.9);transform-origin:0 0;min-height:70px}}
+#menu{width:100%;max-width:none;height:100dvh;max-height:none;border:0;padding:20px var(--pad)}
+#menu a:not(.btn){display:block;font:350 34px/1 var(--serif);padding:22px 0;border-bottom:1px solid var(--line)}
+#menu .x{position:static;margin-left:auto;display:block}
+
+@media(max-width:1080px){
+  nav,.bar>.btn{display:none}.burger{display:grid}
+  .facts dl{grid-template-columns:repeat(3,1fr)}
+  .two{grid-template-columns:1fr}
+  .feat{gap:36px}
+}
+@media(max-width:900px){
+  /* the route runs down the page instead of across it */
+  .way{padding:60px 0 56px}.way ol{display:block}.way .path{display:none}
+  .way li{padding:0 0 38px 44px}.way li:last-child{padding-bottom:0}
+  .way .pt{top:6px}.way .end{left:-10px;top:-4px;width:38px;height:38px;font-size:20px}
+  .way li:not(:last-child)::before{content:'';position:absolute;left:8px;top:32px;bottom:2px;border-left:2.5px dashed var(--route)}
+  .way li p{max-width:30em}
+  .deck{padding-right:0;min-height:0}
+  .view{position:static;width:auto;display:none;margin-bottom:24px}.on .view{display:flex}
+  .view img{flex:none;height:auto;aspect-ratio:16/10}
+  .pick button span{display:none}
+  .naics{margin-top:32px}
+}
+@media(max-width:760px){
+  header .logo{font-size:1.2rem}header.scrolled .logo{font-size:1.4rem}
+  .stage{display:flex;flex-direction:column;min-height:0}.stage video{position:static;width:100%;flex:1 1 0;min-height:170px;height:0;object-position:66% 50%}
+  .card{--g:4px;--in:polygon(0 calc(56px + var(--g)),100% var(--g),100% 100%,0 100%);position:relative;width:100%;margin-top:-56px;padding:76px var(--pad) 28px;clip-path:polygon(0 56px,100% 0,100% 100%,0 100%)}
+  .card p{font-size:16px;margin:12px 0 20px}.card .btns{flex-wrap:nowrap;gap:10px}.card .btn{flex:1 1 auto;justify-content:center;padding:0 14px;font-size:15px}
+  .facts{padding:16px 0}.facts dl{grid-template-columns:1fr 1.12fr .88fr;gap:12px 10px}.facts div div{padding-left:8px;border-left-width:2px}.facts dt{font-size:10.5px;margin-bottom:2px}.facts dd{font-size:12.5px}.facts .all{display:none}.facts .few{display:inline}
+  .head,.feat,.three,.say .in{grid-template-columns:1fr}
+  .head{gap:26px}.ins .head .side{flex-direction:column;align-items:flex-start}
+  .about .top{grid-template-columns:1fr}
+  .about .tx{order:-1;padding:60px var(--pad) 48px}.about h2{margin:20px 0}
+  .about .btn{flex:1 1 100%;justify-content:center}
+  .about .flag{min-height:0;aspect-ratio:4/3}.about .flag>img{object-position:50% 45%}
+  .about .badge{right:var(--pad);bottom:-30px;width:88px;padding:7px;z-index:1}
+  .naics ul{columns:1}.naics li{gap:14px;padding:14px 0}.naics li b{width:64px}.naics .btn{width:100%;justify-content:center}
+  .caps{padding-block:72px}.pick{margin-top:26px}.pick h3{font-size:22px}.pick button{min-height:60px}
+  .view .tx{margin-top:-44px;padding:62px 20px 24px;clip-path:polygon(0 40px,100% 0,100% 100%,0 100%)}.view .tx::before{clip-path:polygon(0 44px,100% 4px,100% 100%,0 100%)}.view p{font-size:16px}
+  .say{padding:64px 0 40px}.say .pic{width:60%}.say .txt{padding-top:0}.ctl .n,.ctl .a{min-width:0}
+  .pc{grid-template-columns:1fr}.pc .im{height:220px}.pc .tx{padding-top:26px}.pc h3{margin-top:32px}
+  .ins{padding-block:72px}.feat{gap:10px}
+  footer .cols{grid-template-columns:1fr 1fr;padding-top:56px}
+  dialog{padding:34px 22px}
+}
+/* short screens: tighten the hero so its buttons stay clear of the identifier band */
+@media(max-height:760px) and (min-width:761px){
+  .card h1{font-size:clamp(40px,4.4vw,60px)}.card p{margin:16px 0 22px;font-size:17px;line-height:1.5}.facts{padding:20px 0}
+}
+@media(max-height:700px) and (max-width:760px){
+  .stage video{min-height:100px}.card{padding:68px var(--pad) 20px}.card h1{font-size:38px}.card p{font-size:15px;line-height:1.45;margin:8px 0 16px}.facts{padding:12px 0}
+}
+@media(max-height:580px) and (max-width:760px){.card p{display:none}.card .btns{margin-top:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="ne" viewBox="0 0 12 12"><path d="M1 11 11 1M3 1h8v8" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="r" viewBox="0 0 16 16"><path d="M1 8h14M9 2l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="l" viewBox="0 0 16 16"><path d="M15 8H1M7 2 1 8l6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  <symbol id="qt" viewBox="0 0 32 26"><path d="M0 26V14C0 6 4 1 12 0v5C8 6 7 9 7 12h6v14zM18 26V14C18 6 22 1 30 0v5c-4 1-5 4-5 7h6v14z" fill="currentColor"/></symbol>
+</defs></svg>
 
-<!-- Navigation -->
-<nav>
-  <div class="nav-inner">
-    <a class="nav-logo" href="#"><span class="logo-star">★</span><span class="logo-c-stack"><span class="logo-bar"></span><span style="color:#d4bf91">C</span><span class="logo-bar"></span></span><span style="color:#d4bf91"><span class="logo-collapse">ARRI</span></span><span style="color:#f1e4c7">G<span class="logo-collapse">ON</span></span></a>
-    <ul class="nav-links">
-      <li><a href="#services">Services</a></li>
-      <li><a href="#coming-soon">About</a></li>
-      <li><a href="cs" target="_blank" rel="noopener">CarriSys JV</a></li>
-      <li><a href="#" class="nav-cta" onclick="openModal(); return false;">Contact Us</a></li>
+<header class="dark" id="hdr">
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="Carrigon home"><span class="star">★</span><span class="c"><i></i><span class="w">C</span><i></i></span><span class="w"><span class="fold">ARRI</span></span><span class="g">G<span class="fold">ON</span></span></a>
+    <nav aria-label="Main">
+      <a href="#about">Company</a><a href="#partners">Partnerships</a><a href="#capabilities">Capabilities</a><a href="cs.html">CarriSys JV</a>    </nav>
+    <button class="btn solid" data-contact>Contact <svg aria-hidden="true"><use href="#ne"/></svg></button>
+    <button class="burger" id="burger" aria-label="Open menu"><svg viewBox="0 0 24 14" aria-hidden="true"><path d="M0 1h24M0 13h24" stroke="currentColor" stroke-width="1.6"/></svg></button>
+  </div>
+</header>
+
+<main id="top">
+<div class="first">
+<section class="hero dark">
+  <div class="stage">
+    <video id="vid" autoplay muted loop playsinline poster="assets/hero-poster.jpg" aria-label="The U.S. Capitol, a route plotted across a terrain map through assess, plan, build, secure and deliver milestones, a data center, a processor, a nationwide network and the American flag">
+      <source src="assets/hero-720.mp4?v=cg2" type="video/mp4" media="(max-width:900px)">
+      <source src="assets/hero-1080.mp4?v=cg2" type="video/mp4">
+    </video>
+    <div class="card">
+      <h1>Veteran-owned.<br>Mission-driven.</h1>
+      <p>Carrigon is a service-disabled veteran-owned IT consulting firm. We deliver reliable technology solutions with the precision and discipline federal agencies demand.</p>
+      <div class="btns"><button class="btn gold" data-contact>Contact us <svg aria-hidden="true"><use href="#ne"/></svg></button><a class="btn ghost" href="#capabilities">Explore services</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="facts dark" aria-label="Company identifiers"><div class="wrap"><dl>
+  <div><dt>Certification</dt><dd><span class="all">VetCert-Verified SDVOSB</span><span class="few">VetCert SDVOSB</span></dd></div>
+  <div><dt>UEI</dt><dd>YC36ZMSF7SY3</dd></div>
+  <div><dt>CAGE</dt><dd>20XF0</dd></div>
+  <div><dt>SAM.gov</dt><dd>Active</dd></div>
+  <div><dt>NAICS</dt><dd><span class="all">541511 · 541512 · 541519</span><span class="few">541511</span> <a href="#naics" style="text-decoration:underline;text-underline-offset:3px;white-space:nowrap"><span class="all">+7 more</span><span class="few">+9 more</span></a></dd></div>
+  <div><dt>Location</dt><dd>Ashburn, VA</dd></div>
+</dl></div></section>
+</div>
+
+<section class="about" id="about">
+  <div class="top">
+    <div class="flag"><img src="assets/flag-stars.jpg" alt="Close-up of embroidered stars on an American flag" loading="lazy"><div class="badge"><img src="assets/sdvosb-badge.png" alt="SBA Service-Disabled Veteran-Owned certified badge" loading="lazy"></div></div>
+    <div class="tx">
+      <p class="label">About us</p>
+      <h2>Discipline, carried forward</h2>
+      <p>Founded by an Army veteran, Carrigon brings management consulting, digital transformation and data analytics to federal agencies.</p>
+      <p>Our team pairs federal consulting experience with quantitative analytics expertise from a top GSE's risk modeling organization.</p>
+      <div class="btns"><button class="btn solid" data-contact>Get started today <svg aria-hidden="true"><use href="#ne"/></svg></button><a class="btn" href="#partners">Meet our partners</a></div>
+    </div>
+  </div>
+  <div class="way"><div class="wrap"><ol>
+    <li style="--y:100px"><svg class="path" style="width:calc(400% + 160px)" viewBox="0 0 100 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100 8 84 15 88 25 44 33 40 41 66 50 72 58 78 66 42 75 18"/></svg><span class="pt"></span><h3>West Point</h3><p>Our founder is a West Point graduate.</p></li>
+    <li style="--y:44px"><span class="pt"></span><h3>U.S. Army</h3><p>10 years of military leadership and operational planning experience.</p></li>
+    <li style="--y:72px"><span class="pt"></span><h3>Federal consulting</h3><p>Experience supporting DoD and civilian agency modernization.</p></li>
+    <li style="--y:18px"><span class="pt end" aria-hidden="true">★</span><h3>Carrigon</h3><p>An SBA-certified Service-Disabled Veteran-Owned Small Business.</p></li>
+  </ol></div></div>
+</section>
+
+<section class="caps" id="capabilities"><span id="services"></span>
+  <div class="wrap"><div class="deck">
+    <p class="label">Our capabilities</p>
+    <h2>Federal-grade, across the board</h2>
+    <p class="lede">Six capabilities, one accountable team.</p>
+    <ul class="pick">
+      <li class="on"><h3><button aria-expanded="true" aria-controls="cap1">IT Services &amp; Development<span aria-hidden="true">★</span></button></h3>
+        <div class="view" id="cap1"><img src="assets/datacenter.jpg" alt=""><div class="tx"><p>Custom software and federal IT systems design, from legacy migration to cloud-native architecture.</p><div class="codes"><b>NAICS</b><ul><li>541511</li><li>541512</li><li>541519</li></ul></div></div></div></li>
+      <li><h3><button aria-expanded="false" aria-controls="cap2">Cybersecurity &amp; Compliance<span aria-hidden="true">★</span></button></h3>
+        <div class="view" id="cap2"><img src="assets/vault.jpg" alt="" loading="lazy"><div class="tx"><p>Zero-trust frameworks, CMMC readiness and FedRAMP/ATO support that protect agency systems at every layer.</p><div class="codes"><b>NAICS</b><ul><li>541512</li><li>541519</li></ul></div></div></div></li>
+      <li><h3><button aria-expanded="false" aria-controls="cap3">Data Analytics &amp; AI<span aria-hidden="true">★</span></button></h3>
+        <div class="view" id="cap3"><img src="assets/processor.jpg?v=cg" alt="" loading="lazy"><div class="tx"><p>Advanced analytics, AI/ML pipelines and knowledge graphs that turn agency data into decisions.</p><div class="codes"><b>NAICS</b><ul><li>541511</li><li>541512</li><li>541519</li></ul></div></div></div></li>
+      <li><h3><button aria-expanded="false" aria-controls="cap4">Management &amp; Logistics Consulting<span aria-hidden="true">★</span></button></h3>
+        <div class="view" id="cap4"><img src="assets/containers.jpg" alt="" loading="lazy"><div class="tx"><p>Support for complex government programs, from PMO to process, distribution and logistics.</p><div class="codes"><b>NAICS</b><ul><li>541611</li><li>541614</li></ul></div></div></div></li>
+      <li><h3><button aria-expanded="false" aria-controls="cap5">Training &amp; Workforce Development<span aria-hidden="true">★</span></button></h3>
+        <div class="view" id="cap5"><img src="assets/training.jpg" alt="" loading="lazy"><div class="tx"><p>Leadership development and technical upskilling that ready federal teams for new systems.</p><div class="codes"><b>NAICS</b><ul><li>611430</li><li>611699</li></ul></div></div></div></li>
+      <li><h3><button aria-expanded="false" aria-controls="cap6">Marketing, Outreach &amp; Research<span aria-hidden="true">★</span></button></h3>
+        <div class="view" id="cap6"><img src="assets/outreach.jpg" alt="" loading="lazy"><div class="tx"><p>Recruitment campaigns, advertising and opinion research that reach the audiences you depend on.</p><div class="codes"><b>NAICS</b><ul><li>541613</li><li>541810</li><li>541910</li></ul></div></div></div></li>
     </ul>
-    <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
   </div>
-</nav>
+  <div class="naics" id="naics">
+    <button class="btn" aria-expanded="false" aria-controls="codes"><span>View all NAICS codes</span><i aria-hidden="true"></i></button>
+    <div class="sheet" id="codes"><ul>
+      <li><b>541511</b><span>Custom Computer Programming Services</span></li>
+      <li><b>541512</b><span>Computer Systems Design Services</span></li>
+      <li><b>541519</b><span>Other Computer Related Services</span></li>
+      <li><b>541611</b><span>Administrative Management and General Management Consulting Services</span></li>
+      <li><b>541613</b><span>Marketing Consulting Services</span></li>
+      <li><b>541614</b><span>Process, Physical Distribution, and Logistics Consulting Services</span></li>
+      <li><b>541810</b><span>Advertising Agencies</span></li>
+      <li><b>541910</b><span>Marketing Research and Public Opinion Polling</span></li>
+      <li><b>611430</b><span>Professional and Management Development Training</span></li>
+      <li><b>611699</b><span>All Other Miscellaneous Schools and Instruction</span></li>
+    </ul></div>
+  </div></div>
+</section>
 
-<!-- Mobile menu -->
-<div class="mobile-menu" id="mobileMenu">
-  <ul>
-    <li><a href="#services" onclick="closeMenu()">Services</a></li>
-    <li><a href="#coming-soon" onclick="closeMenu()">About</a></li>
-    <li><a href="cs" target="_blank" rel="noopener" onclick="closeMenu()">CarriSys JV</a></li>
-    <li><a href="#" class="nav-cta" onclick="openModal(); closeMenu(); return false;">Contact Us</a></li>
-  </ul>
-</div>
-
-<!-- Hero -->
-<div class="hero-wrapper">
-  <!-- Previous hero background (capitol + flag video):
-  <video class="hero-bg-video" autoplay muted loop playsinline>
-    <source src="assets/capital_flag.mp4" type="video/mp4">
-  </video>
-  <div class="hero-overlay"></div>
-  -->
-  <svg class="hero-flag" viewBox="0 0 1235 650" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <defs>
-      <polygon id="hf-star" points="0.0,-24.0 5.4,-7.4 22.8,-7.4 8.7,2.8 14.1,19.4 0.0,9.2 -14.1,19.4 -8.7,2.8 -22.8,-7.4 -5.4,-7.4"/>
-    </defs>
-    <g class="hero-flag-lines">
-      <line x1="102.9" y1="65.0" x2="205.8" y2="130.0"/><line x1="308.8" y1="65.0" x2="205.8" y2="130.0"/><line x1="308.8" y1="65.0" x2="411.7" y2="130.0"/><line x1="514.6" y1="65.0" x2="411.7" y2="130.0"/><line x1="514.6" y1="65.0" x2="617.5" y2="130.0"/><line x1="720.4" y1="65.0" x2="617.5" y2="130.0"/><line x1="720.4" y1="65.0" x2="823.3" y2="130.0"/><line x1="926.2" y1="65.0" x2="823.3" y2="130.0"/><line x1="926.2" y1="65.0" x2="1029.2" y2="130.0"/><line x1="1132.1" y1="65.0" x2="1029.2" y2="130.0"/><line x1="205.8" y1="130.0" x2="102.9" y2="195.0"/><line x1="205.8" y1="130.0" x2="308.8" y2="195.0"/><line x1="411.7" y1="130.0" x2="308.8" y2="195.0"/><line x1="411.7" y1="130.0" x2="514.6" y2="195.0"/><line x1="617.5" y1="130.0" x2="514.6" y2="195.0"/><line x1="617.5" y1="130.0" x2="720.4" y2="195.0"/><line x1="823.3" y1="130.0" x2="720.4" y2="195.0"/><line x1="823.3" y1="130.0" x2="926.2" y2="195.0"/><line x1="1029.2" y1="130.0" x2="926.2" y2="195.0"/><line x1="1029.2" y1="130.0" x2="1132.1" y2="195.0"/><line x1="102.9" y1="195.0" x2="205.8" y2="260.0"/><line x1="308.8" y1="195.0" x2="205.8" y2="260.0"/><line x1="308.8" y1="195.0" x2="411.7" y2="260.0"/><line x1="514.6" y1="195.0" x2="411.7" y2="260.0"/><line x1="514.6" y1="195.0" x2="617.5" y2="260.0"/><line x1="720.4" y1="195.0" x2="617.5" y2="260.0"/><line x1="720.4" y1="195.0" x2="823.3" y2="260.0"/><line x1="926.2" y1="195.0" x2="823.3" y2="260.0"/><line x1="926.2" y1="195.0" x2="1029.2" y2="260.0"/><line x1="1132.1" y1="195.0" x2="1029.2" y2="260.0"/><line x1="205.8" y1="260.0" x2="102.9" y2="325.0"/><line x1="205.8" y1="260.0" x2="308.8" y2="325.0"/><line x1="411.7" y1="260.0" x2="308.8" y2="325.0"/><line x1="411.7" y1="260.0" x2="514.6" y2="325.0"/><line x1="617.5" y1="260.0" x2="514.6" y2="325.0"/><line x1="617.5" y1="260.0" x2="720.4" y2="325.0"/><line x1="823.3" y1="260.0" x2="720.4" y2="325.0"/><line x1="823.3" y1="260.0" x2="926.2" y2="325.0"/><line x1="1029.2" y1="260.0" x2="926.2" y2="325.0"/><line x1="1029.2" y1="260.0" x2="1132.1" y2="325.0"/><line x1="102.9" y1="325.0" x2="205.8" y2="390.0"/><line x1="308.8" y1="325.0" x2="205.8" y2="390.0"/><line x1="308.8" y1="325.0" x2="411.7" y2="390.0"/><line x1="514.6" y1="325.0" x2="411.7" y2="390.0"/><line x1="514.6" y1="325.0" x2="617.5" y2="390.0"/><line x1="720.4" y1="325.0" x2="617.5" y2="390.0"/><line x1="720.4" y1="325.0" x2="823.3" y2="390.0"/><line x1="926.2" y1="325.0" x2="823.3" y2="390.0"/><line x1="926.2" y1="325.0" x2="1029.2" y2="390.0"/><line x1="1132.1" y1="325.0" x2="1029.2" y2="390.0"/><line x1="205.8" y1="390.0" x2="102.9" y2="455.0"/><line x1="205.8" y1="390.0" x2="308.8" y2="455.0"/><line x1="411.7" y1="390.0" x2="308.8" y2="455.0"/><line x1="411.7" y1="390.0" x2="514.6" y2="455.0"/><line x1="617.5" y1="390.0" x2="514.6" y2="455.0"/><line x1="617.5" y1="390.0" x2="720.4" y2="455.0"/><line x1="823.3" y1="390.0" x2="720.4" y2="455.0"/><line x1="823.3" y1="390.0" x2="926.2" y2="455.0"/><line x1="1029.2" y1="390.0" x2="926.2" y2="455.0"/><line x1="1029.2" y1="390.0" x2="1132.1" y2="455.0"/><line x1="102.9" y1="455.0" x2="205.8" y2="520.0"/><line x1="308.8" y1="455.0" x2="205.8" y2="520.0"/><line x1="308.8" y1="455.0" x2="411.7" y2="520.0"/><line x1="514.6" y1="455.0" x2="411.7" y2="520.0"/><line x1="514.6" y1="455.0" x2="617.5" y2="520.0"/><line x1="720.4" y1="455.0" x2="617.5" y2="520.0"/><line x1="720.4" y1="455.0" x2="823.3" y2="520.0"/><line x1="926.2" y1="455.0" x2="823.3" y2="520.0"/><line x1="926.2" y1="455.0" x2="1029.2" y2="520.0"/><line x1="1132.1" y1="455.0" x2="1029.2" y2="520.0"/><line x1="205.8" y1="520.0" x2="102.9" y2="585.0"/><line x1="205.8" y1="520.0" x2="308.8" y2="585.0"/><line x1="411.7" y1="520.0" x2="308.8" y2="585.0"/><line x1="411.7" y1="520.0" x2="514.6" y2="585.0"/><line x1="617.5" y1="520.0" x2="514.6" y2="585.0"/><line x1="617.5" y1="520.0" x2="720.4" y2="585.0"/><line x1="823.3" y1="520.0" x2="720.4" y2="585.0"/><line x1="823.3" y1="520.0" x2="926.2" y2="585.0"/><line x1="1029.2" y1="520.0" x2="926.2" y2="585.0"/><line x1="1029.2" y1="520.0" x2="1132.1" y2="585.0"/>
-    </g>
-    <g class="hero-flag-stars">
-      <use href="#hf-star" x="102.9" y="65.0"/><use href="#hf-star" x="308.8" y="65.0"/><use href="#hf-star" x="514.6" y="65.0"/><use href="#hf-star" x="720.4" y="65.0"/><use href="#hf-star" x="926.2" y="65.0"/><use href="#hf-star" x="1132.1" y="65.0"/><use href="#hf-star" x="205.8" y="130.0"/><use href="#hf-star" x="411.7" y="130.0"/><use href="#hf-star" x="617.5" y="130.0"/><use href="#hf-star" x="823.3" y="130.0"/><use href="#hf-star" x="1029.2" y="130.0"/><use href="#hf-star" x="102.9" y="195.0"/><use href="#hf-star" x="308.8" y="195.0"/><use href="#hf-star" x="514.6" y="195.0"/><use href="#hf-star" x="720.4" y="195.0"/><use href="#hf-star" x="926.2" y="195.0"/><use href="#hf-star" x="1132.1" y="195.0"/><use href="#hf-star" x="205.8" y="260.0"/><use href="#hf-star" x="411.7" y="260.0"/><use href="#hf-star" x="617.5" y="260.0"/><use href="#hf-star" x="823.3" y="260.0"/><use href="#hf-star" x="1029.2" y="260.0"/><use href="#hf-star" x="102.9" y="325.0"/><use href="#hf-star" x="308.8" y="325.0"/><use href="#hf-star" x="514.6" y="325.0"/><use href="#hf-star" x="720.4" y="325.0"/><use href="#hf-star" x="926.2" y="325.0"/><use href="#hf-star" x="1132.1" y="325.0"/><use href="#hf-star" x="205.8" y="390.0"/><use href="#hf-star" x="411.7" y="390.0"/><use href="#hf-star" x="617.5" y="390.0"/><use href="#hf-star" x="823.3" y="390.0"/><use href="#hf-star" x="1029.2" y="390.0"/><use href="#hf-star" x="102.9" y="455.0"/><use href="#hf-star" x="308.8" y="455.0"/><use href="#hf-star" x="514.6" y="455.0"/><use href="#hf-star" x="720.4" y="455.0"/><use href="#hf-star" x="926.2" y="455.0"/><use href="#hf-star" x="1132.1" y="455.0"/><use href="#hf-star" x="205.8" y="520.0"/><use href="#hf-star" x="411.7" y="520.0"/><use href="#hf-star" x="617.5" y="520.0"/><use href="#hf-star" x="823.3" y="520.0"/><use href="#hf-star" x="1029.2" y="520.0"/><use href="#hf-star" x="102.9" y="585.0"/><use href="#hf-star" x="308.8" y="585.0"/><use href="#hf-star" x="514.6" y="585.0"/><use href="#hf-star" x="720.4" y="585.0"/><use href="#hf-star" x="926.2" y="585.0"/><use href="#hf-star" x="1132.1" y="585.0"/>
-    </g>
-  </svg>
-<section class="hero" id="hero">
-  <div class="hero-content">
-    <svg class="hero-accent" viewBox="0 0 340 20" role="img" aria-label="SDVOSB Certified">
-      <defs>
-        <linearGradient id="accentGold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="340" y2="0">
-          <stop offset="0" stop-color="#d4bf91"/>
-          <stop offset="0.5" stop-color="#f1e4c7"/>
-          <stop offset="1" stop-color="#d4bf91"/>
-        </linearGradient>
-        <linearGradient id="accentShine" gradientUnits="userSpaceOnUse" x1="-140" y1="0" x2="0" y2="0">
-          <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-          <stop offset="0.5" stop-color="#fff" stop-opacity="0.85"/>
-          <stop offset="1" stop-color="#fff" stop-opacity="0"/>
-          <animate attributeName="x1" values="-140;340;340" keyTimes="0;0.55;1" dur="4s" repeatCount="indefinite"/>
-          <animate attributeName="x2" values="0;480;480" keyTimes="0;0.55;1" dur="4s" repeatCount="indefinite"/>
-        </linearGradient>
-        <g id="accentShape">
-          <rect x="0" y="8.5" width="46" height="3"/>
-          <polygon points="59.00,4.00 60.46,8.49 65.18,8.49 61.36,11.27 62.82,15.76 59.00,12.98 55.18,15.76 56.64,11.27 52.82,8.49 57.54,8.49"/>
-          <text x="170" y="15" text-anchor="middle" textLength="186" lengthAdjust="spacing">SDVOSB CERTIFIED</text>
-          <polygon points="281.00,4.00 282.46,8.49 287.18,8.49 283.36,11.27 284.82,15.76 281.00,12.98 277.18,15.76 278.64,11.27 274.82,8.49 279.54,8.49"/>
-          <rect x="294" y="8.5" width="46" height="3"/>
-        </g>
-      </defs>
-      <use href="#accentShape" fill="url(#accentGold)"/>
-      <use class="hero-accent-shine" href="#accentShape" fill="url(#accentShine)"/>
-    </svg>
-    <h1 class="hero-headline"><span style="color:#fff">Veteran-Owned.</span><br><span style="color:#fff">Mission-Driven</span><br><span class="hero-highlight">IT Consulting.</span></h1>
-    <p class="hero-subline">Carrigon delivers reliable technology solutions with<br>the precision and discipline federal agencies demand.</p>
-    <div class="hero-cta-row">
-      <a class="cta-services-btn cta-jv-btn hero-jv-btn" href="cs" target="_blank" rel="noopener">Carri<span class="btn-sys">Sys</span>&nbsp;JV</a>
-      <a class="cta-services-btn cta-ghost-btn" href="#services">Explore Services</a>
+<section class="say dark" id="say" aria-roledescription="carousel" aria-label="What sets Carrigon apart">
+  <div class="in">
+    <div class="pic"><img class="on" src="assets/columns.jpg" alt="" style="object-position:22% 50%"><img src="assets/terrain-roadmap.jpg" alt="" style="object-position:84% 50%"><img src="assets/processor.jpg?v=cg" alt=""><img src="assets/capitol.jpg" alt=""></div>
+    <div class="txt" aria-live="polite">
+      <div class="s on"><svg viewBox="0 0 32 26" aria-hidden="true"><use href="#qt"/></svg><p class="q">We deliver reliable technology solutions with the precision and discipline federal agencies demand.</p><p class="by"><b>Our commitment</b><i></i>Every engagement</p></div>
+      <div class="s"><svg viewBox="0 0 32 26" aria-hidden="true"><use href="#qt"/></svg><p class="q">Ten years of military leadership and operational planning shape how we run every project: clear objectives, honest reporting and no surprises.</p><p class="by"><b>Our leadership</b><i></i>West Point graduate, Army veteran</p></div>
+      <div class="s"><svg viewBox="0 0 32 26" aria-hidden="true"><use href="#qt"/></svg><p class="q">We pair federal consulting experience with quantitative analytics expertise from a top GSE's risk modeling organization.</p><p class="by"><b>Our team</b><i></i>Data science and engineering</p></div>
+      <div class="s"><svg viewBox="0 0 32 26" aria-hidden="true"><use href="#qt"/></svg><p class="q">Through CarriSys, our SDVOSB credentials and program leadership are backed by System Soft Technologies' 27 years of enterprise IT delivery.</p><p class="by"><b>Our joint venture</b><i></i>CarriSys LLC</p></div>
     </div>
   </div>
-
+  <div class="wrap ctl"><div class="n"><b id="sn">01</b> &nbsp;|&nbsp; 04</div><div class="p"><span id="sp" style="width:25%;left:0"></span></div><div class="a"><button class="circ" id="prev" aria-label="Previous"><svg aria-hidden="true"><use href="#l"/></svg></button><button class="circ" id="next" aria-label="Next"><svg aria-hidden="true"><use href="#r"/></svg></button></div></div>
 </section>
 
-</div>
-
-<!-- Services -->
-<section class="services" id="services">
-  <div class="section-header">
-    <h2 class="section-title"><span style="color:#d4bf91">Our</span> <span style="color:#F1E4C7">Capabilities</span></h2>
-    <p class="section-sub">Federal-grade solutions across IT, cybersecurity, data, management consulting, training, and outreach.</p>
-  </div>
-
-  <div class="cta-grid">
-
-    <a class="cta-card">
-      <div class="card-icon">
-        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-      </div>
-      <span class="card-naics">541512 · 541511 · 541519</span>
-      <p class="card-title">IT Services &amp; Development</p>
-      <p class="card-desc">Custom software and federal IT systems design — from legacy migration and application modernization to cloud-native architecture built for mission-critical environments.</p>
-    </a>
-
-    <a class="cta-card">
-      <div class="card-icon">
-        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
-      </div>
-      <span class="card-naics">541512 · 541519</span>
-      <p class="card-title">Cybersecurity &amp; Compliance</p>
-      <p class="card-desc">Zero-trust frameworks, CMMC readiness, and FedRAMP/ATO support — protecting agency systems at every layer.</p>
-    </a>
-
-    <a class="cta-card">
-      <div class="card-icon">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
-      </div>
-      <span class="card-naics">541511 · 541512 · 541519</span>
-      <p class="card-title">Data Analytics &amp; AI Services</p>
-      <p class="card-desc">Advanced analytics, AI/ML pipelines, and knowledge graph solutions that turn agency data into mission-ready intelligence and decisions.</p>
-    </a>
-
-    <a class="cta-card">
-      <div class="card-icon">
-        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-      </div>
-      <span class="card-naics">541611 · 541614</span>
-      <p class="card-title">Management &amp; Logistics Consulting</p>
-      <p class="card-desc">Strategic and administrative management consulting for complex government programs — from PMO support to process, distribution, and logistics optimization.</p>
-    </a>
-
-    <a class="cta-card">
-      <div class="card-icon">
-        <svg viewBox="0 0 24 24"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.66 2.69 3 6 3s6-1.34 6-3v-5"/><path d="M22 10v6"/></svg>
-      </div>
-      <span class="card-naics">611430 · 611699</span>
-      <p class="card-title">Training &amp; Workforce Development</p>
-      <p class="card-desc">Professional and leadership development, technical upskilling, and specialized instruction — equipping federal teams to adopt new systems and sustain mission readiness.</p>
-    </a>
-
-    <a class="cta-card">
-      <div class="card-icon">
-        <svg viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
-      </div>
-      <span class="card-naics">541613 · 541810 · 541910</span>
-      <p class="card-title">Marketing, Outreach &amp; Research</p>
-      <p class="card-desc">Marketing consulting, advertising and recruitment campaigns, and public opinion and market research — reaching and understanding the audiences your mission depends on.</p>
-    </a>
-
-  </div>
-
-  <div class="naics-toggle-wrap">
-    <button class="naics-toggle-btn" onclick="openNaicsModal()">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-      View All NAICS Codes
-    </button>
-  </div>
-</section>
-
-<!-- CTA -->
-<section class="cta-section" id="coming-soon">
-  <div class="cta-inner about-inner">
-    <div class="about-grid">
-      <div class="about-text">
-        <h2 class="section-heading"><span style="color:#2f372f">About Us</span></h2>
-        <p>Carrigon LLC is a Service-Disabled Veteran-Owned Small Business delivering management consulting, digital transformation, and data analytics to federal agencies. Founded by a West Point graduate and Army veteran with 10 years of military leadership and operational planning experience, Carrigon brings proven expertise in organizational change management, agile adoption, and mission-aligned digital solutions.</p>
-        <p>Core capabilities span IT and management consulting, digital transformation strategy, data science and quantitative risk modeling, cloud engineering and migration, DevSecOps and CI/CD pipeline design, application modernization, cybersecurity, workforce training, program management support, and marketing research and outreach. Our team pairs federal consulting experience — supporting DoD and civilian agency modernization — with quantitative analytics expertise from a top GSE's risk modeling organization.</p>
-      </div>
-      <div class="about-badge">
-        <img src="assets/sdvosb.png" alt="Service-Disabled Veteran-Owned Small Business certified badge">
-      </div>
+<section class="part" id="partners">
+  <div class="wrap">
+    <h2 class="label">Partnerships</h2>
+    <div class="two">
+      <a class="pc" href="cs.html"><div class="im"><img src="assets/capitol.jpg" alt="" style="object-position:22% 50%" loading="lazy"></div><div class="tx"><div class="top"><span class="pill">Joint venture</span></div><span class="pl" aria-hidden="true"><span class="star">★</span>CARRI<span class="s">SYS</span></span><h3>CarriSys LLC</h3><p>An SBA-approved mentor-protégé joint venture positioned to compete for VA work under the Veterans First Contracting Program.</p><span class="go">Learn more <svg viewBox="0 0 12 12" aria-hidden="true"><use href="#ne"/></svg></span></div></a>
+      <a class="pc" href="https://sstech.us/" target="_blank" rel="noopener"><div class="im"><img src="assets/partner-office.jpg" alt="" loading="lazy" style="object-position:80% 50%"></div><div class="tx"><div class="top"><span class="pill">Mentor</span></div><img class="lg" src="assets/systemsoft-logo.png" alt="" width="200" height="42"><h3>System Soft Technologies</h3><p>Our SBA mentor brings 27 years of enterprise IT delivery to the team behind CarriSys.</p><span class="go">Visit site <svg viewBox="0 0 12 12" aria-hidden="true"><use href="#ne"/></svg></span></div></a>
     </div>
   </div>
 </section>
 
 
-<!-- Partners -->
-<section class="cta-section" id="partners">
-  <div class="cta-inner about-inner">
-    <div class="about-grid">
-      <div class="about-text">
-        <h2 class="section-heading"><span style="color:#2f372f">Partners</span></h2>
-        <p>Carrigon collaborates with trusted industry partners to deliver integrated technology and workforce solutions for federal agencies.</p>
-        <p>Together with System Soft Technologies, Carrigon formed <a href="cs" target="_blank" rel="noopener" style="color:#2f372f; font-weight:600; text-decoration:underline; text-decoration-color:#d4bf91; text-underline-offset:3px;">CarriSys LLC</a> — an SBA-approved Mentor-Protégé Joint Venture that pairs Carrigon's SDVOSB credentials and program leadership with SST's 27 years of enterprise IT delivery, positioning the JV to compete for VA work under the Veterans First Contracting Program.</p>
-        <div class="partners-learn-more">
-          <a class="cta-services-btn cta-jv-btn" href="cs" target="_blank" rel="noopener">Learn More</a>
-        </div>
-      </div>
-      <div class="about-badge partners-logo">
-        <a class="partner-logo-card" href="https://sstech.us/" target="_blank" rel="noopener noreferrer">
-          <img src="assets/sstech_logo.png" alt="SystemSoft Technologies logo">
-        </a>
-      </div>
-    </div>
-  </div>
+<section class="cta dark">
+  <svg viewBox="0 0 800 420" preserveAspectRatio="xMinYMid slice" aria-hidden="true"><path d="M0 60 92 210 0 360M92 210H900M30-20 170 210 30 440" fill="none" stroke="currentColor"/></svg>
+  <div class="wrap"><h2>Let's build something together.</h2><button class="btn gold" data-contact>Contact us <svg aria-hidden="true"><use href="#ne"/></svg></button></div>
 </section>
+</main>
 
-<!-- Contact CTA -->
-<section class="services" id="contact-cta">
-  <div class="contact-cta-panel">
-    <div class="section-header">
-      <h2 class="section-title"><span style="color:#d4bf91">Let's Build</span> <span style="color:#F1E4C7">Something Together</span></h2>
-      <p class="section-sub">Ready to modernize your mission? Reach out to discuss how Carrigon can support your agency's IT, data, and program management needs.</p>
-    </div>
-    <a class="cta-services-btn" href="#" onclick="openModal(); return false;">Get In Touch</a>
-  </div>
-</section>
-
-<!-- Contact Modal -->
-<div class="modal-overlay" id="contactModal">
-  <div class="modal">
-    <div class="modal-header">
-      <h3>Get in Touch</h3>
-      <button class="modal-close" onclick="closeModal()">✕</button>
-    </div>
-    <div class="modal-body" style="position:relative;">
-      <form id="contactForm" onsubmit="submitContact(event)">
-        <div class="modal-field">
-          <label>Name</label>
-          <input type="text" name="from_name" id="contactName" placeholder="Your full name" required />
-        </div>
-        <div class="modal-field">
-          <label>Email</label>
-          <input type="email" name="from_email" id="contactEmail" placeholder="your@email.com" required />
-        </div>
-        <div class="modal-field">
-          <label>Message</label>
-          <textarea name="message" id="contactMessage" rows="4" placeholder="How can we help you?" required></textarea>
-        </div>
-        <div class="g-recaptcha" data-sitekey="6LcU-I8tAAAAAHZoXnngS-kNlNJCN08zVRNbX-2G" style="margin-bottom:16px;"></div>
-        <button type="submit" class="modal-submit" id="contactSubmitBtn">Send Message</button>
-        <p id="contactStatus" style="display:none; font-size:0.8rem; margin-top:10px; text-align:center;"></p>
-      </form>
-      <p class="modal-fallback">Or email us directly at <a href="mailto:info@carrigon.com">info@carrigon.com</a></p>
-
-      <div class="modal-success-overlay" id="contactSuccessOverlay">
-        <div class="modal-success-check">✓</div>
-        <p class="modal-success-thanks" id="contactSuccessThanks">Thank you.</p>
-        <p class="modal-success-sub">Message sent — we'll be in touch soon.</p>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Footer -->
 <footer>
-  <div class="footer-top">
-    <a class="footer-logo" href="#"><span class="logo-star">★</span><span class="logo-c-stack"><span class="logo-bar"></span><span style="color:#d4bf91">C</span><span class="logo-bar"></span></span><span style="color:#d4bf91">ARRI</span><span style="color:#f1e4c7">GON</span></a>
-    <div class="footer-columns">
-      <div class="footer-col">
-        <h4 class="footer-col-title">Contact</h4>
-        <ul class="footer-col-list">
-          <li>CEO: <a href="mailto:m.carrion@carrigon.com">m.carrion@carrigon.com</a></li>
-          <li>CTO: <a href="mailto:g.gonzales@carrigon.com">g.gonzales@carrigon.com</a></li>
-        </ul>
-      </div>
-      <div class="footer-col">
-        <h4 class="footer-col-title">Menu</h4>
-        <ul class="footer-col-list">
-          <li><a href="#services">Services</a></li>
-          <li><a href="#coming-soon">About</a></li>
-          <li><a href="cs" target="_blank" rel="noopener">CarriSys JV</a></li>
-          <li><a href="#" onclick="openModal(); return false;">Contact</a></li>
-          <li><a href="#" onclick="openCareersModal(); return false;">Careers</a></li>
-          <li><a href="#" onclick="openPrivacyModal(); return false;">Privacy Policy</a></li>
-        </ul>
-      </div>
-    </div>
+  <div class="wrap">
+    <div class="cols">
+      <div class="fc"><p class="label">Company</p><ul><li><a href="#about">About us</a></li><li><a href="#partners">Partnerships</a></li><li><a href="cs.html">CarriSys JV</a></li><li><button data-contact>Contact us</button></li><li><button data-careers>Careers</button></li></ul></div>
+      <div class="fc"><p class="label">Capabilities</p><ul><li><a href="#capabilities">IT Services &amp; Development</a></li><li><a href="#capabilities">Cybersecurity &amp; Compliance</a></li><li><a href="#capabilities">Data Analytics &amp; AI</a></li><li><a href="#capabilities">Management &amp; Logistics</a></li><li><a href="#capabilities">Training &amp; Workforce</a></li><li><a href="#capabilities">Outreach &amp; Research</a></li></ul></div>
+          </div>
+    <div class="mail"><div><p class="label">Email</p><a href="mailto:info@carrigon.com">info@carrigon.com <span class="circ"><svg aria-hidden="true"><use href="#r"/></svg></span></a></div></div>
   </div>
+  <div class="legal dark"><div class="wrap"><a class="logo" href="#top" aria-label="Back to top" style="font-size:20px"><span class="star">★</span><span class="c"><i></i><span class="w">C</span><i></i></span><span class="w">ARRIGON</span></a><span>© 2026 Carrigon, LLC. All rights reserved. <a class="pv" href="privacy.html">Privacy Policy</a></span></div></div>
 </footer>
 
-<div class="footer-bottom">
-  <span class="footer-bottom-copy">© 2026 Carrigon, LLC. All rights reserved.</span>
-</div>
-
-<!-- Careers Modal -->
-<div class="modal-overlay" id="careersModal">
-  <div class="modal">
-    <div class="modal-header">
-      <h3>Careers</h3>
-      <button class="modal-close" onclick="closeCareersModal()">✕</button>
-    </div>
-    <div class="modal-body">
-      <p style="font-size:0.9rem; line-height:1.7; color:#444; margin-bottom:16px;">Carrigon is always looking to connect with talented IT professionals who share our commitment to precision, discipline, and mission-driven work.</p>
-      <p style="font-size:0.9rem; line-height:1.7; color:#444; margin-bottom:16px;">We're particularly interested in candidates with proven federal or DoD government contract experience across IT consulting, cybersecurity, cloud engineering, data analytics, and program management.</p>
-      <p style="font-size:0.9rem; line-height:1.7; color:#444;">We don't have open roles posted at this time, but we welcome you to introduce yourself. Reach out at <a href="mailto:info@carrigon.com" style="color:#2f372f;">info@carrigon.com</a> and tell us about your background — we'll keep you in mind as opportunities arise.</p>
-    </div>
-  </div>
-</div>
-
-<!-- Privacy Policy Modal -->
-<div class="modal-overlay" id="privacyModal">
-  <div class="modal" style="max-width:680px; max-height:85vh; display:flex; flex-direction:column;">
-    <div class="modal-header">
-      <h3>Privacy Policy</h3>
-      <button class="modal-close" onclick="closePrivacyModal()">✕</button>
-    </div>
-    <div class="modal-body" style="overflow-y:auto; flex:1;">
-      <p style="font-size:0.8rem; color:#888; margin-bottom:20px;">Effective Date: June 1, 2026 &nbsp;|&nbsp; Last Updated: June 1, 2026</p>
-
-      <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:8px; color:#1a1a1a;">1. Introduction</h4>
-      <p style="font-size:0.875rem; line-height:1.7; color:#444; margin-bottom:16px;">Carrigon, LLC ("Carrigon," "we," "us," or "our") is committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you visit our website at carrigon.com (the "Site"). Please read this policy carefully. If you disagree with its terms, please discontinue use of the Site.</p>
-
-      <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:8px; color:#1a1a1a;">2. Information We Collect</h4>
-      <p style="font-size:0.875rem; line-height:1.7; color:#444; margin-bottom:8px;"><strong>Information you provide directly:</strong> We may collect your name, email address, and any other information you voluntarily submit through our contact form or notification sign-up.</p>
-      <p style="font-size:0.875rem; line-height:1.7; color:#444; margin-bottom:16px;"><strong>Automatically collected information:</strong> When you visit the Site, we may automatically collect certain technical data including your IP address, browser type, operating system, referring URLs, pages visited, and the date and time of your visit. This data is collected via standard web server logs and, if applicable, analytics tools.</p>
-
-      <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:8px; color:#1a1a1a;">3. How We Use Your Information</h4>
-      <p style="font-size:0.875rem; line-height:1.7; color:#444; margin-bottom:8px;">We use the information we collect to:</p>
-      <ul style="font-size:0.875rem; line-height:1.9; color:#444; margin-bottom:16px; padding-left:20px;">
-        <li>Respond to your inquiries and provide requested information</li>
-        <li>Send you updates or notifications you have opted into</li>
-        <li>Operate, maintain, and improve our Site</li>
-        <li>Comply with legal obligations and protect our legal rights</li>
-        <li>Detect and prevent fraud or unauthorized access</li>
-      </ul>
-      <p style="font-size:0.875rem; line-height:1.7; color:#444; margin-bottom:16px;">We do not sell, rent, or trade your personal information to third parties for marketing purposes.</p>
-
-      <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:8px; color:#1a1a1a;">4. Disclosure of Your Information</h4>
-      <p style="font-size:0.875rem; line-height:1.7; color:#444; margin-bottom:8px;">We may share your information in limited circumstances:</p>
-      <ul style="font-size:0.875rem; line-height:1.9; color:#444; margin-bottom:16px; padding-left:20px;">
-        <li><strong>Service Providers:</strong> Trusted third-party vendors who assist us in operating the Site (e.g., email delivery, hosting) under confidentiality obligations.</li>
-        <li><strong>Legal Requirements:</strong> When required by law, regulation, court order, or governmental authority.</li>
-        <li><strong>Business Transfers:</strong> In connection with a merger, acquisition, or sale of assets, your information may be transferred as part of that transaction.</li>
-        <li><strong>Protection of Rights:</strong> When we believe disclosure is necessary to protect the rights, property, or safety of Carrigon, our clients, or the public.</li>
-      </ul>
-
-      <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:8px; color:#1a1a1a;">5. Cookies and Tracking Technologies</h4>
-      <p style="font-size:0.875rem; line-height:1.7; color:#444; margin-bottom:16px;">Our Site may use cookies and similar tracking technologies to enhance your experience. You may configure your browser to refuse cookies; however, some features of the Site may not function properly as a result. We do not currently respond to "Do Not Track" signals.</p>
-
-      <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:8px; color:#1a1a1a;">6. Data Retention</h4>
-      <p style="font-size:0.875rem; line-height:1.7; color:#444; margin-bottom:16px;">We retain personal information only as long as necessary to fulfill the purposes described in this policy, comply with legal obligations, resolve disputes, and enforce our agreements. When information is no longer needed, we securely delete or anonymize it.</p>
-
-      <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:8px; color:#1a1a1a;">7. Data Security</h4>
-      <p style="font-size:0.875rem; line-height:1.7; color:#444; margin-bottom:16px;">We implement reasonable administrative, technical, and physical safeguards to protect your personal information from unauthorized access, use, or disclosure. However, no internet transmission or electronic storage method is 100% secure, and we cannot guarantee absolute security.</p>
-
-      <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:8px; color:#1a1a1a;">8. Third-Party Links</h4>
-      <p style="font-size:0.875rem; line-height:1.7; color:#444; margin-bottom:16px;">The Site may contain links to third-party websites. We are not responsible for the privacy practices or content of those sites. We encourage you to review the privacy policies of any third-party sites you visit.</p>
-
-      <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:8px; color:#1a1a1a;">9. Children's Privacy</h4>
-      <p style="font-size:0.875rem; line-height:1.7; color:#444; margin-bottom:16px;">Our Site is not directed to individuals under the age of 13. We do not knowingly collect personal information from children. If we become aware that we have inadvertently collected such information, we will promptly delete it.</p>
-
-      <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:8px; color:#1a1a1a;">10. Your Rights and Choices</h4>
-      <p style="font-size:0.875rem; line-height:1.7; color:#444; margin-bottom:8px;">Depending on your jurisdiction, you may have the right to:</p>
-      <ul style="font-size:0.875rem; line-height:1.9; color:#444; margin-bottom:16px; padding-left:20px;">
-        <li>Access, correct, or delete the personal information we hold about you</li>
-        <li>Opt out of certain data uses or marketing communications</li>
-        <li>Lodge a complaint with a supervisory authority</li>
-      </ul>
-      <p style="font-size:0.875rem; line-height:1.7; color:#444; margin-bottom:16px;">To exercise any of these rights, please contact us at <a href="mailto:info@carrigon.com" style="color:#2f372f;">info@carrigon.com</a>.</p>
-
-      <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:8px; color:#1a1a1a;">11. Changes to This Policy</h4>
-      <p style="font-size:0.875rem; line-height:1.7; color:#444; margin-bottom:16px;">We may update this Privacy Policy from time to time. Changes will be posted on this page with a revised effective date. Your continued use of the Site following any changes constitutes your acceptance of the updated policy.</p>
-
-      <h4 style="font-size:0.95rem; font-weight:700; margin-bottom:8px; color:#1a1a1a;">12. Contact Us</h4>
-      <p style="font-size:0.875rem; line-height:1.7; color:#444; margin-bottom:8px;">If you have questions or concerns about this Privacy Policy, please contact us:</p>
-      <p style="font-size:0.875rem; line-height:1.9; color:#444;">
-        <strong>Carrigon, LLC</strong><br>
-        Email: <a href="mailto:info@carrigon.com" style="color:#2f372f;">info@carrigon.com</a>
-      </p>
-    </div>
-  </div>
-</div>
-
-<!-- NAICS Codes Modal -->
-<div class="modal-overlay" id="naicsModal">
-  <div class="modal" style="max-width:640px; max-height:85vh; display:flex; flex-direction:column;">
-    <div class="modal-header">
-      <h3>All NAICS Codes</h3>
-      <button class="modal-close" onclick="closeNaicsModal()">✕</button>
-    </div>
-    <div class="modal-body" style="overflow-y:auto; flex:1; padding:0;">
-      <table class="naics-table">
-        <thead>
-          <tr><th>Code</th><th>Industry Title</th></tr>
-        </thead>
-        <tbody>
-          <tr><td>541511</td><td>Custom Computer Programming Services</td></tr>
-          <tr><td>541512</td><td>Computer Systems Design Services</td></tr>
-          <tr><td>541519</td><td>Other Computer Related Services</td></tr>
-          <tr><td>541611</td><td>Administrative Management and General Management Consulting Services</td></tr>
-          <tr><td>541613</td><td>Marketing Consulting Services</td></tr>
-          <tr><td>541614</td><td>Process, Physical Distribution and Logistics Consulting Services</td></tr>
-          <tr><td>541810</td><td>Advertising Agencies</td></tr>
-          <tr><td>541910</td><td>Marketing Research and Public Opinion Polling</td></tr>
-          <tr><td>611430</td><td>Professional and Management Development Training</td></tr>
-          <tr><td>611699</td><td>All Other Miscellaneous Schools and Instruction</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div>
+<dialog id="contact" aria-labelledby="ct"><button class="x" data-close aria-label="Close">✕</button>
+  <div id="fbox"><h2 id="ct">Get in touch</h2><p>Tell us about your requirement and we'll get back to you.</p>
+  <form id="form"><label>Name<input name="from_name" autocomplete="name" required></label><label>Email<input type="email" name="from_email" autocomplete="email" required></label><label>Agency or company <span style="color:var(--muted);font-weight:400">(optional)</span><input name="organization" autocomplete="organization"></label><label>How can we help?<textarea name="message" rows="4" required></textarea></label>
+    <div class="cap"><div class="g-recaptcha" data-sitekey="6LcU-I8tAAAAAHZoXnngS-kNlNJCN08zVRNbX-2G"></div></div>
+    <p class="alt">We use your information only as described in our <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
+    <button class="btn solid" id="fsend"><span>Send message</span> <svg aria-hidden="true"><use href="#ne"/></svg></button><p class="fst" id="fst" role="status" hidden></p></form>
+  <p class="alt">Or email us directly at <a href="mailto:info@carrigon.com">info@carrigon.com</a></p></div>
+  <div id="fok" hidden><h2>Message sent</h2><p id="fokt">Thank you.</p><p>We'll be in touch soon.</p><button class="btn solid" data-close>Close</button></div>
+</dialog>
+<dialog id="careers" aria-labelledby="crt"><button class="x" data-close aria-label="Close">✕</button>
+  <h2 id="crt">Careers</h2>
+  <p>Carrigon is always looking to connect with talented IT professionals who share our commitment to precision, discipline and mission-driven work.</p>
+  <p>We're particularly interested in candidates with federal or DoD contract experience across IT consulting, cybersecurity, cloud engineering, data analytics and program management.</p>
+  <p>We don't have open roles posted at this time, but we welcome you to introduce yourself. Email <a href="mailto:info@carrigon.com">info@carrigon.com</a> and tell us about your background. We'll keep you in mind as opportunities arise.</p>
+</dialog>
+<dialog id="menu" aria-label="Menu"><button class="x" data-close aria-label="Close menu">✕</button><a href="#about">Company</a><a href="#partners">Partnerships</a><a href="#capabilities">Capabilities</a><a href="cs.html">CarriSys JV</a><button class="btn solid" data-contact>Contact <svg aria-hidden="true"><use href="#ne"/></svg></button></dialog>
 
 <script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const hd=()=>$('#hdr').classList.toggle('scrolled',scrollY>60);addEventListener('scroll',hd,{passive:true});hd();
 
-  // EmailJS config — replace with your own values from your EmailJS account
-  // (Account → General for the Public Key, Email Services for the Service ID,
-  // Email Templates for the Template ID). See emailjs.com.
-  const EMAILJS_PUBLIC_KEY = 'bDEspV39kcxnA-oK1';
-  const EMAILJS_SERVICE_ID = 'service_y3p5cpt';
-  const EMAILJS_TEMPLATE_ID = 'template_la43co4';
+const ct=$('#contact'),mn=$('#menu');
+$$('[data-contact]').forEach(b=>b.onclick=()=>{mn.open&&mn.close();ct.showModal()});
+$$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$('#burger').onclick=()=>mn.showModal();$$('#menu a').forEach(a=>a.onclick=()=>mn.close());
+ct.onclick=e=>{if(e.target===ct)ct.close()};
+const cr=$('#careers');$('[data-careers]').onclick=()=>cr.showModal();cr.onclick=e=>{if(e.target===cr)cr.close()};
+// contact form: sends through EmailJS like the live site (same keys and template), reCAPTCHA required; falls back to the email app on error
+const EJ={key:'bDEspV39kcxnA-oK1',service:'service_y3p5cpt',template:'template_la43co4'};
+if(window.emailjs)emailjs.init({publicKey:EJ.key});
+const fm=$('#form'),fst=$('#fst'),fsend=$('#fsend'),cap=()=>window.grecaptcha&&$('.g-recaptcha');
+const say=(t,bad)=>{fst.textContent=t;fst.classList.toggle('bad',!!bad);fst.hidden=!t};
+fm.onsubmit=e=>{e.preventDefault();const f=new FormData(fm),v=k=>(f.get(k)||'').trim(),name=v('from_name'),email=v('from_email'),org=v('organization'),msg=v('message');
+  // the agency goes into the message, so it arrives without changing the EmailJS template
+  const body=(org?'Agency or company: '+org+'\n\n':'')+msg;
+  const mailto=()=>{location.href='mailto:info@carrigon.com?subject='+encodeURIComponent('Contact from '+name+' — Carrigon')+'&body='+encodeURIComponent('Name: '+name+'\nEmail: '+email+'\n'+(org?'Agency or company: '+org+'\n':'')+'\nMessage:\n'+msg)};
+  if(!window.emailjs){mailto();return}
+  const tok=cap()?grecaptcha.getResponse():'';
+  if(cap()&&!tok){say('Please complete the reCAPTCHA before sending.',1);return}
+  fsend.disabled=true;fsend.firstChild.textContent='Sending…';say('Sending your message…');
+  emailjs.send(EJ.service,EJ.template,{from_name:name,from_email:email,message:body,'g-recaptcha-response':tok}).then(()=>{
+    say('');$('#fokt').textContent='Thank you, '+name+'.';$('#fbox').hidden=true;$('#fok').hidden=false;fm.reset();
+  },()=>{say('Something went wrong, so we’re opening your email app instead.',1);mailto()}).finally(()=>{fsend.disabled=false;fsend.firstChild.textContent='Send message';if(cap())grecaptcha.reset()});
+};
+ct.addEventListener('close',()=>{if(!$('#fok').hidden){$('#fok').hidden=true;$('#fbox').hidden=false}});
 
-  if (window.emailjs) {
-    emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
-  }
+if(calm){const v=$('#vid');v.removeAttribute('autoplay');v.pause()}
 
-  // Hamburger menu
-  function toggleMenu() {
-    const btn = document.getElementById('hamburger');
-    const menu = document.getElementById('mobileMenu');
-    btn.classList.toggle('open');
-    menu.classList.toggle('open');
-  }
+// capabilities: beside the picture one is always open; stacked, they open and close in place
+const cl=$$('.pick>li'),side=matchMedia('(min-width:901px)');
+const pick=c=>cl.forEach(x=>{x.classList.toggle('on',x===c);x.querySelector('button').setAttribute('aria-expanded',x===c)});
+cl.forEach(c=>{const b=c.querySelector('button');let t;
+b.onclick=()=>{const y=b.getBoundingClientRect().top;pick(!side.matches&&c.classList.contains('on')?null:c);scrollBy({top:b.getBoundingClientRect().top-y,behavior:'instant'})};
+b.onpointerenter=e=>{if(side.matches&&e.pointerType==='mouse')t=setTimeout(()=>pick(c),90)};b.onpointerleave=()=>clearTimeout(t)});
+side.onchange=()=>{if(side.matches&&!$('.pick>.on'))pick(cl[0])};
+$$('footer a[href="#capabilities"]').forEach((a,i)=>a.onclick=()=>cl[i]&&pick(cl[i]));
 
-  function closeMenu() {
-    document.getElementById('hamburger').classList.remove('open');
-    document.getElementById('mobileMenu').classList.remove('open');
-  }
+// all NAICS codes: opened by its button, or by the "more" link in the green band
+const nx=$('#naics'),nb=$('#naics button');
+const codes=o=>{nx.classList.toggle('open',o);nb.setAttribute('aria-expanded',o);nb.firstElementChild.textContent=o?'Hide NAICS codes':'View all NAICS codes'};
+nb.onclick=()=>codes(!nx.classList.contains('open'));
+$('.facts a').onclick=()=>codes(true);
 
-  // Contact modal
-  function openModal() {
-    document.getElementById('contactModal').classList.add('open');
-    document.body.style.overflow = 'hidden';
-    document.getElementById('contactSuccessOverlay').classList.remove('show');
-    document.getElementById('contactStatus').style.display = 'none';
-  }
+let k=0;const ss=$$('.say .s'),ps=$$('.say .pic img');
+const go=d=>{k=(k+d+ss.length)%ss.length;ss.forEach((s,i)=>s.classList.toggle('on',i===k));ps.forEach((s,i)=>s.classList.toggle('on',i===k));$('#sn').textContent='0'+(k+1);$('#sp').style.left=k*25+'%'};
+$('#prev').onclick=()=>go(-1);$('#next').onclick=()=>go(1);
 
-  function closeModal() {
-    document.getElementById('contactModal').classList.remove('open');
-    document.body.style.overflow = '';
-  }
+// the route slides left as the page scrolls down, arriving at Carrigon (phones: only the terrain moves)
+if(!calm){const w=$('.way'),ol=$('.way ol');w.classList.add('drift');let q=0;
+const slide=()=>{q=0;const b=w.getBoundingClientRect(),h=innerHeight,e=h*.12,p=Math.min(1,Math.max(0,(h-b.height-b.top)/Math.max(h-b.height-e,200)));w.style.setProperty('--dx',-p*(ol.offsetWidth-ol.parentNode.clientWidth+2*parseFloat(getComputedStyle(ol.parentNode).paddingLeft)||160)+'px')};
+const ask=()=>{q||(q=requestAnimationFrame(slide))};addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);slide()}
 
-  function openCareersModal() {
-    document.getElementById('careersModal').classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeCareersModal() {
-    document.getElementById('careersModal').classList.remove('open');
-    document.body.style.overflow = '';
-  }
-
-  function openPrivacyModal() {
-    document.getElementById('privacyModal').classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closePrivacyModal() {
-    document.getElementById('privacyModal').classList.remove('open');
-    document.body.style.overflow = '';
-  }
-
-  function openNaicsModal() {
-    document.getElementById('naicsModal').classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
-
-  function closeNaicsModal() {
-    document.getElementById('naicsModal').classList.remove('open');
-    document.body.style.overflow = '';
-  }
-
-  document.getElementById('naicsModal').addEventListener('click', function(e) {
-    if (e.target === this) closeNaicsModal();
-  });
-
-  // Close on overlay click
-  document.getElementById('contactModal').addEventListener('click', function(e) {
-    if (e.target === this) closeModal();
-  });
-
-  // Close on Escape key
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-
-  function submitContact(e) {
-    e.preventDefault();
-    const form    = document.getElementById('contactForm');
-    const name    = document.getElementById('contactName').value.trim();
-    const email   = document.getElementById('contactEmail').value.trim();
-    const message = document.getElementById('contactMessage').value.trim();
-    const btn     = document.getElementById('contactSubmitBtn');
-    const status  = document.getElementById('contactStatus');
-
-    function showStatus(text, color) {
-      status.textContent = text;
-      status.style.color = color;
-      status.style.display = 'block';
-    }
-
-    function fallbackToMailto() {
-      const subject = encodeURIComponent('Contact from ' + name + ' — Carrigon');
-      const body    = encodeURIComponent('Name: ' + name + '\nEmail: ' + email + '\n\nMessage:\n' + message);
-      window.location.href = 'mailto:info@carrigon.com?subject=' + subject + '&body=' + body;
-    }
-
-    if (!window.emailjs || EMAILJS_PUBLIC_KEY === 'YOUR_PUBLIC_KEY') {
-      fallbackToMailto();
-      return;
-    }
-
-    if (window.grecaptcha && grecaptcha.getResponse().length === 0) {
-      showStatus('Please complete the reCAPTCHA before sending.', '#e05c5c');
-      return;
-    }
-
-    btn.disabled = true;
-    btn.textContent = 'Sending…';
-    showStatus('Sending your message…', '#888');
-
-    emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, form).then(function() {
-      btn.disabled = false;
-      btn.textContent = 'Send Message';
-      status.style.display = 'none';
-      document.getElementById('contactSuccessThanks').textContent = 'Thank you ' + name + '.';
-      document.getElementById('contactSuccessOverlay').classList.add('show');
-      form.reset();
-      if (window.grecaptcha && document.querySelector('.g-recaptcha')) grecaptcha.reset();
-    }).catch(function(err) {
-      btn.disabled = false;
-      btn.textContent = 'Send Message';
-      showStatus('Something went wrong — opening your email client instead.', '#e05c5c');
-      if (window.grecaptcha && document.querySelector('.g-recaptcha')) grecaptcha.reset();
-      fallbackToMailto();
-    });
-  }
-
-  window.addEventListener('scroll', () => {
-    const scrolled = window.scrollY > 60;
-    document.querySelector('nav').classList.toggle('scrolled', scrolled);
-  });
-
-  const video = document.querySelector('.hero-video');
-  if (video) {
-    video.addEventListener('error', () => { video.style.display = 'none'; });
-  }
 </script>
-
-<!-- Side Nav -->
-<nav class="side-nav" id="sideNav">
-  <div class="side-nav-item" data-section="hero">
-    <div class="side-nav-node"></div>
-    <span class="side-nav-label">Home</span>
-  </div>
-  <div class="side-nav-line"></div>
-  <div class="side-nav-item" data-section="services">
-    <div class="side-nav-node"></div>
-    <span class="side-nav-label">Services</span>
-  </div>
-  <div class="side-nav-line"></div>
-  <div class="side-nav-item" data-section="coming-soon">
-    <div class="side-nav-node"></div>
-    <span class="side-nav-label">About</span>
-  </div>
-  <div class="side-nav-line"></div>
-  <div class="side-nav-item" data-section="contact-cta">
-    <div class="side-nav-node"></div>
-    <span class="side-nav-label">Contact</span>
-  </div>
-</nav>
-
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const sections = [
-      { id: 'hero',        el: document.getElementById('hero') },
-      { id: 'services',    el: document.getElementById('services') },
-      { id: 'coming-soon', el: document.getElementById('coming-soon') },
-      { id: 'contact-cta', el: document.getElementById('contact-cta') }
-    ];
-    const items = document.querySelectorAll('.side-nav-item');
-    const NAV_HEIGHT = 88;
-
-    function setActive(id) {
-      items.forEach(item => item.classList.toggle('active', item.dataset.section === id));
-    }
-
-    items.forEach(item => {
-      item.addEventListener('click', () => {
-        const id = item.dataset.section;
-        const target = document.getElementById(id);
-        if (!target) return;
-        const top = target.getBoundingClientRect().top + window.scrollY - NAV_HEIGHT;
-        window.scrollTo({ top, behavior: 'smooth' });
-      });
-    });
-
-    window.addEventListener('scroll', () => {
-      // Also activate last section if near bottom of page
-      const nearBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 100;
-      if (nearBottom) {
-        setActive('contact-cta');
-        return;
-      }
-      let current = sections[0].id;
-      sections.forEach(s => {
-        if (!s.el) return;
-        if (s.el.getBoundingClientRect().top <= NAV_HEIGHT + 80) current = s.id;
-      });
-      setActive(current);
-    }, { passive: true });
-
-    setActive('hero');
-  });
-</script>
-
 </body>
 </html>
