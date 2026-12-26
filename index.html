@@ -263,6 +263,7 @@ footer li a:hover{text-decoration:underline;text-underline-offset:4px;text-decor
 .legal .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;min-height:80px;padding-block:20px}
 
 /* dialog */
+#fok{text-align:center;padding:36px 0 12px}#fok .ck{width:60px;height:60px;border-radius:50%;background:var(--olive);color:var(--gold);font-size:26px;display:grid;place-items:center;margin:0 auto 20px}#fok .ty{font:350 32px/1.2 var(--serif);margin-bottom:8px;overflow-wrap:anywhere}
 #careers p{margin-top:14px}#careers a{text-decoration:underline;text-underline-offset:3px}
 dialog{margin:auto;border:0;width:min(560px,calc(100% - 32px));background:var(--paper);color:var(--ink);padding:44px;border-top:5px solid var(--gold)}
 dialog::backdrop{background:rgba(0,0,0,.62)}
@@ -481,7 +482,7 @@ dialog .alt{font-size:14px;color:var(--muted);margin-top:20px}dialog .alt a{colo
     <p class="alt">We use your information only as described in our <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>
     <button class="btn solid" id="fsend"><span>Send message</span> <svg aria-hidden="true"><use href="#ne"/></svg></button><p class="fst" id="fst" role="status" hidden></p></form>
   <p class="alt">Or email us directly at <a href="mailto:info@carrigon.com">info@carrigon.com</a></p></div>
-  <div id="fok" hidden><h2>Message sent</h2><p id="fokt">Thank you.</p><p>We'll be in touch soon.</p><button class="btn solid" data-close>Close</button></div>
+  <div id="fok" role="status" hidden><div class="ck" aria-hidden="true">✓</div><p class="ty" id="fokt">Thank you.</p><p>Message sent — we'll be in touch soon.</p><button class="btn solid" data-close>Close</button></div>
 </dialog>
 <dialog id="careers" aria-labelledby="crt"><button class="x" data-close aria-label="Close">✕</button>
   <h2 id="crt">Careers</h2>
@@ -501,7 +502,7 @@ $$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 $('#burger').onclick=()=>mn.showModal();$$('#menu a').forEach(a=>a.onclick=()=>mn.close());
 ct.onclick=e=>{if(e.target===ct)ct.close()};
 const cr=$('#careers');$('[data-careers]').onclick=()=>cr.showModal();cr.onclick=e=>{if(e.target===cr)cr.close()};
-// contact form: sends through EmailJS like the live site (same keys and template), reCAPTCHA required; falls back to the email app on error
+// contact form: sends through EmailJS like the live site (same keys and template), reCAPTCHA required; a failure is shown in the form with its error code and nothing typed is lost
 const EJ={key:'bDEspV39kcxnA-oK1',service:'service_y3p5cpt',template:'template_la43co4'};
 if(window.emailjs)emailjs.init({publicKey:EJ.key});
 const fm=$('#form'),fst=$('#fst'),fsend=$('#fsend'),cap=()=>window.grecaptcha&&$('.g-recaptcha');
@@ -509,14 +510,15 @@ const say=(t,bad)=>{fst.textContent=t;fst.classList.toggle('bad',!!bad);fst.hidd
 fm.onsubmit=e=>{e.preventDefault();const f=new FormData(fm),v=k=>(f.get(k)||'').trim(),name=v('from_name'),email=v('from_email'),org=v('organization'),msg=v('message');
   // the agency goes into the message, so it arrives without changing the EmailJS template
   const body=(org?'Agency or company: '+org+'\n\n':'')+msg;
-  const mailto=()=>{location.href='mailto:info@carrigon.com?subject='+encodeURIComponent('Contact from '+name+' — Carrigon')+'&body='+encodeURIComponent('Name: '+name+'\nEmail: '+email+'\n'+(org?'Agency or company: '+org+'\n':'')+'\nMessage:\n'+msg)};
-  if(!window.emailjs){mailto();return}
+  const fail=c=>say('Sorry, your message couldn’t be sent. Please try again, or email us at info@carrigon.com. (Error '+c+')',1);
+  if(!window.emailjs){fail('form-blocked');return}
+  if(!window.grecaptcha||!grecaptcha.getResponse){fail('captcha-blocked');return}
   const tok=cap()?grecaptcha.getResponse():'';
   if(cap()&&!tok){say('Please complete the reCAPTCHA before sending.',1);return}
   fsend.disabled=true;fsend.firstChild.textContent='Sending…';say('Sending your message…');
   emailjs.send(EJ.service,EJ.template,{from_name:name,from_email:email,message:body,'g-recaptcha-response':tok}).then(()=>{
-    say('');$('#fokt').textContent='Thank you, '+name+'.';$('#fbox').hidden=true;$('#fok').hidden=false;fm.reset();
-  },()=>{say('Something went wrong, so we’re opening your email app instead.',1);mailto()}).finally(()=>{fsend.disabled=false;fsend.firstChild.textContent='Send message';if(cap())grecaptcha.reset()});
+    say('');$('#fokt').textContent='Thank you '+name+'.';$('#fbox').hidden=true;$('#fok').hidden=false;fm.reset();
+  },err=>{console.error('EmailJS',err&&err.status,err&&err.text);fail(err&&err.status||'network')}).finally(()=>{fsend.disabled=false;fsend.firstChild.textContent='Send message';if(cap())grecaptcha.reset()});
 };
 ct.addEventListener('close',()=>{if(!$('#fok').hidden){$('#fok').hidden=true;$('#fbox').hidden=false}});
 
