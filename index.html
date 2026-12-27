@@ -132,7 +132,7 @@ nav a:hover{background-size:100% 2px;color:var(--gold)}
 .about .btns{margin-top:32px}
 .way{--route:var(--gold);--dx:0px;color:#fff;background:linear-gradient(118deg,#000 12%,#121212 48%,#2e2e2e 100%);padding:64px 0 72px;position:relative;overflow:hidden}
 .way::before{content:"";position:absolute;inset:0 -34vw 0 0;min-width:calc(100% + 170px);background:url(assets/contours.svg?v=2) 50% 40%/max(100%,1500px) auto;transform:translate3d(var(--dx),0,0)}
-.way .wrap{position:relative}
+.way .wrap{position:relative}.way .label{margin-bottom:44px}
 /* script adds .drift: the route is wider than the screen and slides left with the scroll */
 @media(min-width:901px){.way.drift ol{width:132%;transform:translate3d(var(--dx),0,0)}}
 .way ol{list-style:none;position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:0 40px}
@@ -389,10 +389,10 @@ dialog .alt{font-size:14px;color:var(--muted);margin-top:20px}dialog .alt a{colo
       <div class="btns"><button class="btn solid" data-contact>Get started today <svg aria-hidden="true"><use href="#ne"/></svg></button><a class="btn" href="#partners">Meet our partners</a></div>
     </div>
   </div>
-  <div class="way"><div class="wrap"><ol>
-    <li style="--y:100px"><svg class="path" style="width:calc(400% + 160px)" viewBox="0 0 100 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100 8 84 15 88 25 44 33 40 41 66 50 72 58 78 66 42 75 18"/></svg><span class="pt"></span><h3>West Point</h3><p>Our founder is a West Point graduate.</p></li>
-    <li style="--y:44px"><span class="pt"></span><h3>U.S. Army</h3><p>Our founder brings 10 years of military leadership and operational planning experience.</p></li>
-    <li style="--y:72px"><span class="pt"></span><h3>Federal consulting</h3><p>Before Carrigon, our founder supported DoD and civilian agency modernization as a consultant.</p></li>
+  <div class="way"><div class="wrap"><h2 class="label">Our Founder’s Timeline</h2><ol>
+    <li style="--y:100px"><svg class="path" style="width:calc(400% + 160px)" viewBox="0 0 100 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100 8 84 15 88 25 44 33 40 41 66 50 72 58 78 66 42 75 18"/></svg><span class="pt"></span><h3>West Point</h3><p>Graduate of the U.S. Military Academy.</p></li>
+    <li style="--y:44px"><span class="pt"></span><h3>U.S. Army</h3><p>10 years of military leadership and operational planning experience.</p></li>
+    <li style="--y:72px"><span class="pt"></span><h3>Federal consulting</h3><p>Supported DoD and civilian agency modernization as a consultant before founding Carrigon.</p></li>
     <li style="--y:18px"><span class="pt end" aria-hidden="true">★</span><h3>Carrigon</h3><p>An SBA-certified Service-Disabled Veteran-Owned Small Business.</p></li>
   </ol></div></div>
 </section>
