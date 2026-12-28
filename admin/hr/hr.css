@@ -16,6 +16,7 @@ td .hr-actions { flex-wrap: nowrap; }
 .hr-link:hover { text-decoration-color: currentColor; }
 .hr-back { font-size: 0.82rem; color: var(--ink-2); margin-bottom: 14px; }
 .hr-note { font-size: 0.8rem; color: var(--ink-2); line-height: 1.5; margin-top: 10px; }
+.hr-pre { white-space: pre-line; overflow-wrap: anywhere; font-size: 0.8rem; color: var(--ink-2); margin-top: 3px; }
 .hr-code { background: var(--muted-bg); padding: 12px; border-radius: 6px; margin-top: 12px; overflow-x: auto; font-size: 0.8rem; }
 .hr-todo, .hr-checks { list-style: none; font-size: 0.85rem; }
 .hr-todo li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }

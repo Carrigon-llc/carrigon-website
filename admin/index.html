@@ -13,6 +13,7 @@
   <script src="config.js"></script>
   <link rel="stylesheet" href="hr/hr.css">
   <script src="hr/engine.js"></script>
+  <script src="hr/stub.js"></script>
   <script src="hr/hr.js"></script>
   <script src="hr/demo.js"></script>
   <script>
@@ -1054,6 +1055,16 @@
         },
         async remove(table, id) { unwrap(await sb.from(table).delete().eq('id', id)); },
         async rpc(name, args) { return unwrap(await sb.rpc(name, args)); },
+        async upload(path, file, contentType) { unwrap(await sb.storage.from('hr-files').upload(path, file, { contentType })); },
+        async fileUrl(path) { return unwrap(await sb.storage.from('hr-files').createSignedUrl(path, 60, { download: true })).signedUrl; },
+        async portalLink(id) {
+          const { data, error } = await sb.functions.invoke('portal-link', { body: { id } });
+          if (!error) return data.token;
+          // No answer at all means the function isn't there yet.
+          let msg = 'Sign-in links aren\'t set up yet. Deploy the portal-link function (see ADMIN_SETUP.md).';
+          try { msg = (await error.context.json()).error || msg; } catch (_) { /* keep default */ }
+          throw new Error(msg);
+        },
       },
     };
   }
@@ -1234,7 +1245,7 @@
     if (!(await api.isAdmin())) {
       await api.signOut();
       show('login');
-      setLoginMsg('This account is not authorized for the admin portal.', 'error');
+      setLoginMsg('This account is not authorized for the admin portal. Employees sign in at carrigon.com/login.', 'error');
       return;
     }
     $('#whoEmail').textContent = session?.user?.email || '';

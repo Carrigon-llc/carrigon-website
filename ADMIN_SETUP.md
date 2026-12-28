@@ -30,6 +30,7 @@ In **SQL Editor**, paste and run each file in `supabase/migrations/` in name ord
 6. `20261228000000_tasks.sql`
 7. `20261228000100_task_hours_any_amount.sql`
 8. `20261228000200_hr_payroll.sql`
+9. `20261228000300_employee_portal.sql`
 
 ## 3. Add admin users
 
@@ -76,6 +77,7 @@ supabase secrets set SAM_API_KEY=your-sam-key
 supabase secrets set ANTHROPIC_API_KEY=your-claude-key
 supabase functions deploy sam-search
 supabase functions deploy analyze-opportunities
+supabase functions deploy portal-link
 ```
 
 Optionally, restrict the browser origins that may call the function. This is the default:
@@ -153,6 +155,37 @@ Approve payrolls in pay-date order, because year-to-date limits depend on it. To
 ### Every December
 
 Add the new year to `TAX` in `admin/hr/engine.js`: IRS Pub. 15 and 15-T, the SSA wage base, the 401(k) limit, and Virginia's withholding formula. Payrolls with a pay date in a year that isn't there are blocked. Virginia has said its 2028 tables come out in fall 2027.
+
+## Employee portal (carrigon.com/login)
+
+Employees see their own pay stubs, tax withholding, benefits, time off, timesheet, expenses, documents and reviews, and can send HR requests. To preview it with made-up data, open `http://localhost:3000/login/?demo`.
+
+### Turn it on
+
+1. Run `supabase/migrations/20261228000300_employee_portal.sql` in the SQL Editor.
+2. Deploy the `portal-link` function, which makes sign-in links. In Supabase, open **Edge Functions → Deploy a new function → Via Editor**, name it `portal-link`, paste in `supabase/functions/portal-link/index.ts`, and deploy. Or use the command in step 6 above.
+3. Turn **off** "Allow new users to sign up" (step 1 above). Links from HR still work.
+4. Under **Authentication → URL Configuration**, add `https://carrigon.com/login/` as a redirect URL. "Forgot password" needs it.
+
+Supabase's built-in email only reaches members of your Supabase team, so "Forgot password" won't reach employees until you add your own email service under **Authentication → Emails → SMTP Settings**. Until then, send them a new sign-in link instead.
+
+### Let someone in
+
+1. On the **HR & Payroll** tab, open **Employee portal** and click **Give access**. Enter their email and tick the contracts they can charge time to.
+2. Click **Get sign-in link** and send it to them. It works once and expires in about an hour. To allow more time, raise the email OTP expiration in Supabase's email sign-in settings.
+3. They open it and set a password.
+
+Someone who already has an admin login doesn't need a link. They use the same email and password.
+
+**Remove** cuts off access right away. People marked as having left can still see their own pay history, but not change anything, until you remove them.
+
+### How it stays private
+
+- Employees can't read any HR table. They can only call the `my_*` functions, which work out who is asking from the login and return that person's records.
+- Documents and reviews stay hidden until HR ticks the share box. HR's own notes are never sent.
+- Receipts and documents are stored in a private bucket, `hr-files`.
+- The page signs people out after 30 minutes without activity, or when they close the tab.
+- Never act on a direct deposit change without calling the person on a number you already have.
 
 ## Using the Daily Contract Search tab
 

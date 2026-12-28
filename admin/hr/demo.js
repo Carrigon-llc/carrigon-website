@@ -10,7 +10,7 @@
     const stamp = () => new Date().toISOString();
     const db = {};
     const add = (t, row) => { const r = { id: id(), created_at: stamp(), created_by: me, ...row }; (db[t] ||= []).push(r); return r; };
-    ['hr_settings', 'hr_employees', 'hr_compensation', 'hr_jobs', 'hr_applicants', 'hr_checklist', 'hr_time', 'hr_time_off', 'hr_plans', 'hr_enrollments', 'hr_expenses', 'hr_pay_runs', 'hr_pay_items', 'hr_tax_payments', 'hr_documents', 'hr_reviews', 'hr_audit'].forEach((t) => { db[t] = []; });
+    ['hr_settings', 'hr_employees', 'hr_compensation', 'hr_jobs', 'hr_applicants', 'hr_checklist', 'hr_time', 'hr_time_off', 'hr_plans', 'hr_enrollments', 'hr_expenses', 'hr_pay_runs', 'hr_pay_items', 'hr_tax_payments', 'hr_documents', 'hr_reviews', 'hr_audit', 'hr_portal_access', 'hr_requests', 'hr_announcements', 'hr_acknowledgments'].forEach((t) => { db[t] = []; });
     const BASE = { status: 'active', flsa: 'exempt', w4_status: 'single', w4_multiple_jobs: false, w4_dependents: 0, w4_other_income: 0, w4_deductions: 0, w4_extra: 0, w4_exempt: false, w4_nonresident: false, state_exemptions: 0, state_age_blind: 0, state_extra: 0, state_exempt: false, state_manual_pct: null, pay_method: 'direct_deposit', pto_hours: 0, sick_hours: 0, pto_carryover: 0 };
     const hire = (row, pay_type, rate) => { const e = add('hr_employees', { ...BASE, ...row }); add('hr_compensation', { employee_id: e.id, effective_date: row.hire_date, pay_type, rate, reason: 'Starting pay' }); return e; };
 
@@ -39,12 +39,19 @@
     add('hr_documents', { employee_id: dana.id, kind: 'Certification', title: 'Security+', expires_on: P.addDays(now, 30) });
     add('hr_reviews', { employee_id: dana.id, kind: 'annual', title: 'Annual review', due_date: P.addDays(now, 10) });
 
+    add('hr_portal_access', { employee_id: dana.id, email: 'dana@example.com', contract_ids: ['d1'] });
+    add('hr_requests', { employee_id: dana.id, kind: 'letter', message: 'I need a letter confirming my job for an apartment.', details: {}, status: 'open' });
+    add('hr_announcements', { title: 'Office closed on federal holidays', body: 'Enjoy the time off.', starts_on: P.addDays(now, -3), ends_on: null });
+
     const wait = () => new Promise((r) => setTimeout(r, 20));
     const fail = (m) => { throw new Error(m); };
     const GUARDED = ['hr_time', 'hr_time_off', 'hr_expenses'];
     const log = (t, action, before, after) => db.hr_audit.unshift({ at: stamp(), who: me, table_name: t, action, before, after });
     return {
       async list(t) { await wait(); return JSON.parse(JSON.stringify(db[t])); },
+      async upload() { await wait(); },
+      async fileUrl() { return 'data:text/plain,Sample%20file'; },
+      async portalLink() { await wait(); return 'demo'; },
       async recentAudit() { return db.hr_audit.slice(0, 1000); },
       async save(t, row) {
         await wait();

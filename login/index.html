@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Carrigon Employee Portal</title>
+  <link rel="icon" type="image/png" href="../assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="portal.css">
+  <link rel="stylesheet" href="../admin/hr/hr.css">
+  <script>
+    // Theme: the saved choice, or the device setting. Runs first so the page never flashes the wrong colors.
+    (function () {
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const saved = () => { try { return localStorage.getItem('carrigon-admin-theme'); } catch (_) { return null; } };
+      const apply = () => { document.documentElement.dataset.theme = saved() || (system.matches ? 'dark' : 'light'); };
+      system.addEventListener('change', apply);
+      apply();
+    })();
+  </script>
+</head>
+<body>
+
+<section class="login" id="loginView" hidden>
+  <form class="login-card" id="loginForm">
+    <p class="eyebrow">Employee Portal</p>
+    <h1>★ CARRIGON</h1>
+    <p class="sub">Pay, benefits, time off and more.</p>
+    <label for="loginEmail">Email</label>
+    <input id="loginEmail" type="email" autocomplete="username" required />
+    <label for="loginPassword">Password</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" required />
+    <button class="btn btn-primary" type="submit" id="loginBtn">Sign in</button>
+    <p class="login-msg" id="loginMsg" role="status"></p>
+    <button class="link-btn" type="button" id="forgotBtn">Forgot password?</button>
+    <p class="sub" style="margin:18px 0 0">New here? HR sends you a link to set your password.</p>
+  </form>
+</section>
+
+<section class="login" id="resetView" hidden>
+  <form class="login-card" id="resetForm">
+    <p class="eyebrow">Employee Portal</p>
+    <h1 id="resetTitle">Set your password</h1>
+    <p class="sub">Use at least 12 characters, and one you don't use anywhere else.</p>
+    <label for="newPassword">New password</label>
+    <input id="newPassword" type="password" autocomplete="new-password" minlength="12" required />
+    <label for="confirmPassword">Confirm new password</label>
+    <input id="confirmPassword" type="password" autocomplete="new-password" minlength="12" required />
+    <button class="btn btn-primary" type="submit" id="resetBtn">Save password</button>
+    <p class="login-msg" id="resetMsg" role="status"></p>
+    <button class="link-btn" type="button" id="resetCancel">Cancel</button>
+  </form>
+</section>
+
+<div id="appView" hidden>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="../">★ CARRIGON<small>Employee</small></a>
+      <span id="who"></span>
+      <button class="btn btn-sm" id="signOutBtn" type="button">Sign out</button>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <div class="banner" id="demoBanner" hidden>Demo mode: this preview uses made-up data and nothing is saved.</div>
+    <div class="banner" id="leftBanner" hidden>Your account is read-only. You can still see your pay history and message HR.</div>
+    <select id="hrNavSelect" aria-label="Section"></select>
+    <div class="hr-layout">
+      <nav id="hrNav" aria-label="Sections"></nav>
+      <div id="hrBody"></div>
+    </div>
+  </main>
+</div>
+
+<dialog id="hrDialog" aria-labelledby="hrDialogTitle">
+  <form id="hrForm" method="dialog">
+    <div class="modal-head"><h3 id="hrDialogTitle"></h3><button type="button" class="x" data-close aria-label="Close">×</button></div>
+    <div class="modal-body"><div class="form-grid" id="hrFormBody"></div></div>
+    <div class="modal-foot">
+      <p id="hrFormError" role="alert"></p>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" id="hrFormSave">Send</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="hrStub" aria-label="Pay stub">
+  <div class="modal-head"><h3>Pay stub</h3><button type="button" class="x" data-close aria-label="Close">×</button></div>
+  <div class="modal-body" id="hrStubBody"></div>
+  <div class="modal-foot"><button type="button" class="btn" data-close>Close</button><button type="button" class="btn btn-primary" id="hrPrint">Print or save as PDF</button></div>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script src="../admin/config.js"></script>
+<script src="../admin/hr/engine.js"></script>
+<script src="../admin/hr/stub.js"></script>
+<script src="../admin/hr/demo.js"></script>
+<script src="demo.js"></script>
+<script src="portal.js"></script>
+</body>
+</html>

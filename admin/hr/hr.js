@@ -8,8 +8,10 @@
 
   const TABLES = ['hr_settings', 'hr_employees', 'hr_compensation', 'hr_jobs', 'hr_applicants', 'hr_checklist', 'hr_time', 'hr_time_off',
     'hr_plans', 'hr_enrollments', 'hr_expenses', 'hr_pay_runs', 'hr_pay_items', 'hr_tax_payments', 'hr_documents', 'hr_reviews'];
+  // Added by the employee portal migration. Until it's run, the rest of the tab works without them.
+  const PORTAL_TABLES = ['hr_portal_access', 'hr_requests', 'hr_announcements', 'hr_acknowledgments'];
   const SECTIONS = [['overview', 'Overview'], ['people', 'People'], ['hiring', 'Hiring'], ['time', 'Timesheets'], ['leave', 'Time off'], ['payroll', 'Payroll'], ['taxes', 'Taxes & filings'],
-    ['benefits', 'Benefits'], ['expenses', 'Expenses'], ['reviews', 'Reviews & training'], ['documents', 'Documents'], ['reports', 'Reports'], ['settings', 'Settings']];
+    ['benefits', 'Benefits'], ['expenses', 'Expenses'], ['reviews', 'Reviews & training'], ['documents', 'Documents'], ['portal', 'Employee portal'], ['reports', 'Reports'], ['settings', 'Settings']];
   const TYPES = [['employee', 'Employee (W-2)'], ['contractor', 'Contractor (1099)'], ['partner', 'Partner (K-1)']];
   const STATUS = [['onboarding', 'Onboarding'], ['active', 'Active'], ['leave', 'On leave'], ['terminated', 'Left']];
   const PAY_TYPES = [['annual', 'Per year'], ['hourly', 'Per hour'], ['fixed', 'Fixed amount each payroll']];
@@ -23,6 +25,8 @@
   const REVIEW_KINDS = [['annual', 'Annual review'], ['mid_year', 'Mid-year review'], ['90_day', '90-day review'], ['goal', 'Goal'], ['training', 'Training'], ['disciplinary', 'Disciplinary']];
   const EXPENSE_KINDS = ['Travel', 'Lodging', 'Meals', 'Mileage', 'Software', 'Equipment', 'Training', 'Other'];
   const STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ').map((s) => [s, s]);
+  const REQUEST_KINDS = [['tax', 'Tax withholding change'], ['bank', 'Direct deposit change'], ['benefits', 'Benefits change'], ['pay', 'Pay question'], ['letter', 'Employment letter'], ['correction', 'Fix something in their record'], ['question', 'Question']];
+  const FILE_TYPES = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', heic: 'image/heic', webp: 'image/webp' };
   const label = (list, v) => (list.find((x) => x[0] === v) || [v, v || '—'])[1];
   const opts = (list) => list.map((x) => [x, x]);
 
@@ -39,6 +43,7 @@
   let db = {};
   let audit = [];
   let loaded = false;
+  let portalReady = false;
   let busy = false;
   let loadSeq = 0;
   const view = { section: 'overview', person: null, run: null, week: null, tsPerson: null, tsRows: [], year: null, quarter: null, peopleStatus: 'current', stage: '', reportFrom: null, reportTo: null };
@@ -98,9 +103,10 @@
       if (x.type === 'check') return `<div class="field full"><div class="checks"><label><input type="checkbox" id="${id}" name="${x.k}"${v === true ? ' checked' : ''}/> <span>${esc(x.label)}</span></label></div></div>`;
       let input;
       if (x.type === 'select') input = `<select id="${id}" name="${x.k}"${req}>${x.required && x.blank !== true ? '' : '<option value="">—</option>'}${x.options.map(([k, l]) => `<option value="${esc(k)}"${String(k) === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+      else if (x.type === 'file') input = `<input id="${id}" type="file" accept=".pdf,.jpg,.jpeg,.png,.heic,.webp"/>`;
       else if (x.type === 'textarea') input = `<textarea id="${id}" name="${x.k}"${req}>${esc(v)}</textarea>`;
       else input = `<input id="${id}" name="${x.k}" type="${x.type || 'text'}" value="${esc(v)}"${x.type === 'number' ? ` step="${x.step || '0.01'}" min="${x.min ?? 0}"${x.max ? ` max="${x.max}"` : ''} inputmode="decimal"` : ''}${x.pattern ? ` pattern="${x.pattern}" maxlength="${x.max || 40}"` : ''}${req} autocomplete="off"/>`;
-      return `<div class="field${x.full || x.type === 'textarea' ? ' full' : ''}"><label for="${id}">${esc(x.label)}${x.required ? ' *' : ''}</label>${input}${x.hint ? `<small>${esc(x.hint)}</small>` : ''}</div>`;
+      return `<div class="field${x.full || x.type === 'textarea' || x.type === 'file' ? ' full' : ''}"><label for="${id}">${esc(x.label)}${x.required ? ' *' : ''}</label>${input}${x.hint ? `<small>${esc(x.hint)}</small>` : ''}</div>`;
     };
     $('#hrDialogTitle').textContent = f.title;
     $('#hrFormBody').innerHTML = f.fields.map(field).join('');
@@ -116,6 +122,7 @@
       if (!x.k) continue;
       const el = $('#hrf_' + x.k);
       if (x.type === 'check') row[x.k] = el.checked;
+      else if (x.type === 'file') row[x.k] = el.files[0] || null;
       else {
         const v = el.value.trim();
         row[x.k] = v === '' ? (x.zero ? 0 : null) : x.type === 'number' ? Number(v) : v;
@@ -152,7 +159,7 @@
   function editRow(tableName, title, fields, row, extra = {}) {
     openForm({
       title: (row && row.id ? 'Edit ' : 'Add ') + title, fields, data: row || {},
-      onSave: (v) => save(() => store.save(tableName, { ...(row && row.id ? { id: row.id } : {}), ...(extra.fixed || {}), ...(extra.map ? extra.map(v) : v) }), 'Saved'),
+      onSave: (v) => save(async () => { const w = extra.map ? extra.map(v) : extra.before ? await extra.before(v) : v; await store.save(tableName, { ...(row && row.id ? { id: row.id } : {}), ...(extra.fixed || {}), ...w }); }, 'Saved'),
       onDelete: row && row.id ? () => confirm(`Delete this ${title}? This can't be undone.`) && save(() => store.remove(tableName, row.id), 'Deleted') : null,
       ready: extra.ready,
     });
@@ -162,8 +169,12 @@
   const setMessage = (html) => { $('#hrBody').innerHTML = `<div class="card">${html}</div>`; };
   async function load() {
     const seq = ++loadSeq;
-    const results = await Promise.all(TABLES.map((t) => store.list(t)));
+    // Postgres says 42P01 and the API says PGRST205 when a table isn't there yet.
+    const optional = (t) => store.list(t).catch((err) => { if (['42P01', 'PGRST205'].includes(err.code)) return null; throw err; });
+    const [results, extra] = await Promise.all([Promise.all(TABLES.map((t) => store.list(t))), Promise.all(PORTAL_TABLES.map(optional))]);
     if (seq !== loadSeq) return;
+    portalReady = extra.every(Boolean);
+    PORTAL_TABLES.forEach((t, i) => { db[t] = extra[i] || []; });
     TABLES.forEach((t, i) => { db[t] = results[i]; });
     loaded = true;
     render();
@@ -245,6 +256,8 @@
     }
     taxesOwed().filter((l) => l.balance > 0 && l.due && l.due <= soon).forEach((l) => add(l.due, `Deposit ${cash(l.balance)}: ${l.label}, ${l.period}`, 'go', 'taxes'));
     filings().filter((f) => !f.filed && f.due <= addDays(now, 45) && f.due >= addDays(now, -120)).forEach((f) => add(f.due, `File ${f.title}`, 'go', 'taxes'));
+    const asks = db.hr_requests.filter((q) => q.status === 'open').length;
+    if (asks) add(null, `${asks} employee request${asks > 1 ? 's' : ''} to answer`, 'go', 'portal');
     const waiting = sum(db.hr_time.filter((t) => t.status === 'submitted'), 'hours');
     if (waiting) add(null, `${waiting} timesheet hours to approve`, 'go', 'time');
     const off = db.hr_time_off.filter((t) => t.status === 'requested').length;
@@ -393,21 +406,38 @@
       const rows = db.hr_expenses.slice().sort((a, b) => (a.status === 'submitted' ? 0 : 1) - (b.status === 'submitted' ? 0 : 1) || b.expense_date.localeCompare(a.expense_date));
       return head('Expenses', 'Approved expenses are paid back, untaxed, in the next payroll.', btn('edit-expense', '+ Add expense', '', 'btn-dark')) +
         `<div class="card" style="padding:0">${table([['Date'], ['Who'], ['What'], ['Charged to'], ['Amount', 1], ['Status'], ['']],
-          rows.map((x) => { const run = db.hr_pay_runs.find((r) => r.id === x.run_id); const st = run ? (run.status === 'paid' ? ['paid', 'Paid back'] : ['approved', 'In payroll']) : [x.status, x.status[0].toUpperCase() + x.status.slice(1)]; return [fmtDate(x.expense_date), esc(nameOf(person(x.employee_id))), `${esc(x.description)}<div class="sub">${esc(x.category)}${httpLink(x.receipt_link, 'Receipt')}</div>`, esc(x.contract_id ? contractName(x.contract_id) : 'Company'), cash(x.amount), pill(...st), x.run_id ? '' : `<div class="hr-actions">${x.status === 'submitted' ? btn('approve-expense', 'Approve', x.id) + btn('deny-expense', 'Deny', x.id) : ''}${btn('edit-expense', 'Edit', x.id)}</div>`]; }), 'No expenses yet.')}</div>`;
+          rows.map((x) => { const run = db.hr_pay_runs.find((r) => r.id === x.run_id); const st = run ? (run.status === 'paid' ? ['paid', 'Paid back'] : ['approved', 'In payroll']) : [x.status, x.status[0].toUpperCase() + x.status.slice(1)]; return [fmtDate(x.expense_date), esc(nameOf(person(x.employee_id))), `${esc(x.description)}<div class="sub">${esc(x.category)}${x.receipt_path ? ' · ' + link('open-file', x.receipt_path, 'Receipt') : httpLink(x.receipt_link, 'Receipt')}</div>`, esc(x.contract_id ? contractName(x.contract_id) : 'Company'), cash(x.amount), pill(...st), x.run_id ? '' : `<div class="hr-actions">${x.status === 'submitted' ? btn('approve-expense', 'Approve', x.id) + btn('deny-expense', 'Deny', x.id) : ''}${btn('edit-expense', 'Edit', x.id)}</div>`]; }), 'No expenses yet.')}</div>`;
     },
 
     reviews() {
       const now = today();
       const rows = db.hr_reviews.slice().sort((a, b) => (a.completed_on ? 1 : 0) - (b.completed_on ? 1 : 0) || (a.due_date || '9999').localeCompare(b.due_date || '9999'));
       return head('Reviews & training', 'Performance reviews, goals, training and disciplinary notes.', btn('edit-review', '+ Add', '', 'btn-dark')) +
-        `<div class="card" style="padding:0">${table([['Who'], ['What'], ['Due'], ['Status'], ['Rating', 1], ['']], rows.map((r) => [esc(nameOf(person(r.employee_id))), `${esc(r.title)}<div class="sub">${esc(label(REVIEW_KINDS, r.kind))}${r.reviewer ? ' · ' + esc(r.reviewer) : ''}</div>`, fmtDate(r.due_date), r.completed_on ? pill('done', 'Done ' + fmtDate(r.completed_on)) : r.due_date && r.due_date < now ? pill('overdue', 'Overdue') : pill('todo', 'To do'), r.rating ? r.rating + '/5' : '—', btn('edit-review', 'Edit', r.id)]), 'Nothing yet.')}</div>`;
+        `<div class="card" style="padding:0">${table([['Who'], ['What'], ['Due'], ['Status'], ['Rating', 1], ['']], rows.map((r) => [esc(nameOf(person(r.employee_id))), `${esc(r.title)}<div class="sub">${esc(label(REVIEW_KINDS, r.kind))}${r.reviewer ? ' · ' + esc(r.reviewer) : ''}${r.shared ? ' · Shared' : ''}</div>`, fmtDate(r.due_date), r.completed_on ? pill('done', 'Done ' + fmtDate(r.completed_on)) : r.due_date && r.due_date < now ? pill('overdue', 'Overdue') : pill('todo', 'To do'), r.rating ? r.rating + '/5' : '—', btn('edit-review', 'Edit', r.id)]), 'Nothing yet.')}</div>`;
     },
 
     documents() {
       const now = today();
       const rows = db.hr_documents.filter((d) => d.kind !== 'filing').sort((a, b) => (a.expires_on || '9999').localeCompare(b.expires_on || '9999'));
-      return head('Documents', 'What is on file, where it is kept, and when it expires. Files themselves aren\'t uploaded here.', btn('edit-document', '+ Add document', '', 'btn-dark')) +
-        `<div class="card" style="padding:0">${table([['Document'], ['Who'], ['Dated'], ['Expires'], ['Kept in'], ['']], rows.map((d) => [`${esc(d.title)}<div class="sub">${esc(d.kind)}</div>`, esc(d.employee_id ? nameOf(person(d.employee_id)) : 'Company'), fmtDate(d.issued_on), d.expires_on ? (d.expires_on < now ? pill('expired', 'Expired ' + fmtDate(d.expires_on)) : fmtDate(d.expires_on)) : '—', /^https?:\/\//i.test(d.location || '') ? httpLink(d.location, 'Open', true) : esc(d.location || '—'), btn('edit-document', 'Edit', d.id)]), 'No documents yet.')}</div>`;
+      return head('Documents', 'What is on file, where it is kept, and when it expires. Only HR sees these unless you share them.', btn('edit-document', '+ Add document', '', 'btn-dark')) +
+        `<div class="card" style="padding:0">${table([['Document'], ['Who'], ['Dated'], ['Expires'], ['Kept in'], ['']], rows.map((d) => [`${esc(d.title)}<div class="sub">${esc(d.kind)}${d.shared ? ' · Shared' : ''}${d.needs_ack ? ` · ${db.hr_acknowledgments.filter((k) => k.document_id === d.id).length} acknowledged` : ''}</div>`, esc(d.employee_id ? nameOf(person(d.employee_id)) : 'Company'), fmtDate(d.issued_on), d.expires_on ? (d.expires_on < now ? pill('expired', 'Expired ' + fmtDate(d.expires_on)) : fmtDate(d.expires_on)) : '—', d.file_path ? link('open-file', d.file_path, 'Download') : /^https?:\/\//i.test(d.location || '') ? httpLink(d.location, 'Open', true) : esc(d.location || '—'), btn('edit-document', 'Edit', d.id)]), 'No documents yet.')}</div>`;
+    },
+
+    portal() {
+      const top = head('Employee portal', `Where people see their own pay, benefits and time off: <a href="../login/" target="_blank" rel="noopener">carrigon.com/login</a>`);
+      if (!portalReady) return top + '<div class="card"><h3>One setup step left</h3><p class="hr-note">Run <code>supabase/migrations/20261228000300_employee_portal.sql</code> in the Supabase SQL Editor, then open this tab again. The steps are in <code>ADMIN_SETUP.md</code>.</p></div>';
+      const access = (e) => db.hr_portal_access.find((a) => a.employee_id === e.id);
+      const list = people(true).filter((e) => isCurrent(e) || access(e));
+      const requests = db.hr_requests.slice().sort((a, b) => (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1) || b.created_at.localeCompare(a.created_at));
+      const signers = (d) => people().filter((e) => access(e) && (!d.employee_id || d.employee_id === e.id));
+      const toSign = db.hr_documents.filter((d) => d.shared && d.needs_ack);
+      return top +
+        card('Requests', table([['Who'], ['What'], ['Sent'], ['Status'], ['']], requests.slice(0, 50).map((q) => [esc(nameOf(person(q.employee_id))), `<b>${esc(label(REQUEST_KINDS, q.kind))}</b>${q.message ? `<div class="hr-pre">${esc(q.message)}</div>` : ''}${Object.entries(q.details || {}).map(([k, v]) => `<div class="sub">${esc(k)}: ${esc(v)}</div>`).join('')}${q.response ? `<div class="hr-pre">Answer: ${esc(q.response)}</div>` : ''}`,
+          fmtDate(q.created_at), q.status === 'open' ? pill('todo', 'Open') : pill(q.status, q.status === 'done' ? 'Done' : 'Denied') + `<div class="sub">${esc(q.handled_by || '')}</div>`, `<div class="hr-actions">${q.status === 'open' && q.kind === 'tax' ? btn('edit-tax', 'Tax setup', q.employee_id) : ''}${btn('answer', q.status === 'open' ? 'Answer' : 'Edit', q.id, q.status === 'open' ? 'btn-dark' : '')}</div>`]), 'No requests yet.')) +
+        card('Who can sign in', table([['Name'], ['Signs in with'], ['Can charge to'], ['']], list.map((e) => { const a = access(e); return [link('open-person', e.id, nameOf(e)) + (isCurrent(e) ? '' : '<div class="sub">Left: read-only</div>'), a ? esc(a.email) : '<span class="sub">No access</span>', a ? esc(a.contract_ids.map(contractName).join(', ') || 'Indirect codes only') : '',
+          `<div class="hr-actions">${a ? btn('portal-link', 'Get sign-in link', a.id) + btn('edit-access', 'Edit', e.id) + btn('remove-access', 'Remove', a.id, 'btn-danger') : btn('edit-access', 'Give access', e.id, 'btn-dark')}</div>`]; }), 'Add people first.') + '<p class="hr-note">Nobody can see anything until you give them access here. Removing it takes effect right away. After someone leaves, they can still see their own pay stubs until you remove them.</p>') +
+        card('Announcements', table([['Announcement'], ['From'], ['Until'], ['']], db.hr_announcements.slice().sort((a, b) => b.starts_on.localeCompare(a.starts_on)).map((a) => [`<b>${esc(a.title)}</b>${a.body ? `<div class="hr-pre">${esc(a.body)}</div>` : ''}`, fmtDate(a.starts_on), fmtDate(a.ends_on), btn('edit-announcement', 'Edit', a.id)]), 'None yet.'), btn('edit-announcement', '+ Add')) +
+        (toSign.length ? card('Acknowledgments', table([['Document'], ['Acknowledged', 1], ['Still waiting on']], toSign.map((d) => { const who = signers(d); const left = who.filter((e) => !db.hr_acknowledgments.some((k) => k.document_id === d.id && k.employee_id === e.id)); return [esc(d.title), `${who.length - left.length} of ${who.length}`, esc(left.map(nameOf).join(', ') || '—')]; }))) : '');
     },
 
     reports() {
@@ -513,21 +543,9 @@
   }
 
   function showStub(i, run, preview) {
-    const s = settings();
     const e = person(i.employee_id) || {};
     const before = payRows(run.pay_date.slice(0, 4)).filter((r) => r.employee_id === i.employee_id && r.id !== i.id && (preview || r.pay_date < run.pay_date || (r.pay_date === run.pay_date && (db.hr_pay_runs.find((x) => x.id === r.run_id) || {}).approved_at < run.approved_at)));
-    const ytd = (k) => cash(sum(before, k) + num(i[k]));
-    const d = i.detail || {};
-    const w2 = i.worker_type === 'employee';
-    const line = (l, v, y) => `<tr><td>${esc(l)}</td><td class="num">${v}</td><td class="num">${y || ''}</td></tr>`;
-    $('#hrStubBody').innerHTML = `<div class="hr-stub"><div class="hr-stub-top"><div><b>${esc(s.company)}</b><br>${esc(s.address || '')}</div><div class="num"><b>${preview ? 'Preview' : w2 ? 'Pay stub' : 'Payment statement'}</b><br>Pay date ${fmtDate(run.pay_date)}<br>${run.kind === 'regular' ? `${fmtDate(run.period_start)} – ${fmtDate(run.period_end)}` : 'Off-cycle'}</div></div>
-      <p><b>${esc(i.employee_name || nameOf(e))}</b>${e.tin_last4 && w2 ? ' · SSN ending ' + esc(e.tin_last4) : ''}<br>${esc([e.address, e.city, e.state, e.zip].filter(Boolean).join(', '))}</p>
-      <table><thead><tr><th>Pay</th><th class="num">This payroll</th><th class="num">Year to date</th></tr></thead><tbody>
-      ${(d.earnings || []).map((x) => line(x.label + (x.hours ? ` (${x.hours} h${x.rate ? ' at ' + cash(x.rate) : ''})` : ''), cash(x.amount))).join('')}${line('Gross pay', `<b>${cash(i.gross)}</b>`, ytd('gross'))}
-      ${w2 ? line('Federal income tax', cash(-i.fit), ytd('fit')) + line('Social Security', cash(-i.ss_ee), ytd('ss_ee')) + line('Medicare', cash(-i.medicare_ee), ytd('medicare_ee')) + (num(i.state_wages) ? line(i.work_state + ' income tax', cash(-i.sit), ytd('sit')) : '') : ''}
-      ${(d.deductions || []).map((x) => line(x.label, cash(-x.amount))).join('')}${num(i.pretax) + num(i.posttax) ? line('Total deductions', cash(-(num(i.pretax) + num(i.posttax))), cash(sum(before, 'pretax') + sum(before, 'posttax') + num(i.pretax) + num(i.posttax))) : ''}
-      ${num(i.reimbursements) ? line('Expenses paid back', cash(i.reimbursements), ytd('reimbursements')) : ''}${line('Take-home', `<b>${cash(i.net)}</b>`, ytd('net'))}</tbody></table>
-      ${w2 ? `<p class="sub">Paid by ${esc(s.company)} on top of this: Social Security ${cash(i.ss_er)}, Medicare ${cash(i.medicare_er)}, unemployment ${cash(num(i.futa) + num(i.suta))}${num(i.benefits_er) ? `, benefits ${cash(i.benefits_er)}` : ''}.</p>` : '<p class="sub">No taxes are withheld from this payment. You are responsible for your own taxes on it.</p>'}${d.note ? `<p class="sub">${esc(d.note)}</p>` : ''}</div>`;
+    $('#hrStubBody').innerHTML = window.carrigonPayStub({ i: { ...i, employee_name: i.employee_name || nameOf(e) }, run, e, s: settings(), before, preview });
     $('#hrStub').showModal();
   }
 
@@ -606,6 +624,46 @@
     for (const [title, d] of CHECKLISTS[template]) await store.save('hr_checklist', { employee_id: id, kind, title, due_date: d === '3b' ? P.addBusinessDays(from, 3) : addDays(from, d) });
   }
 
+  // ---------- Employee portal ----------
+  // Sharing options appear once the portal migration has been run.
+  const portalFields = (list) => (portalReady ? list : []);
+  async function uploadDocument(file) {
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (!FILE_TYPES[ext]) throw new Error('Use a PDF, JPG, PNG, HEIC or WebP file.');
+    if (file.size > 10485760) throw new Error('That file is over 10 MB.');
+    const path = `documents/${crypto.randomUUID()}.${ext}`;
+    await store.upload(path, file, FILE_TYPES[ext]);
+    return path;
+  }
+  function editAccess(id) {
+    const e = person(id);
+    const a = db.hr_portal_access.find((x) => x.employee_id === id);
+    const won = wonContracts();
+    openForm({
+      title: `${a ? 'Portal access' : 'Give portal access'}: ${nameOf(e)}`, save: a ? 'Save' : 'Give access',
+      data: { email: a ? a.email : e.email, ...Object.fromEntries(((a && a.contract_ids) || []).map((c) => ['c_' + c, true])) },
+      fields: [{ k: 'email', label: 'Email they sign in with', type: 'email', full: true, ...req, hint: 'Use an address only they can open.' },
+        { section: 'Contracts they can charge time to' }, ...(won.length ? won.map(([c, l]) => ({ k: 'c_' + c, label: l, type: 'check' })) : [{ html: 'No contracts are marked Won yet. They can still use overhead and other indirect codes.' }])],
+      onSave: (v) => {
+        const email = v.email.toLowerCase();
+        if (db.hr_portal_access.some((x) => x.email === email && x.employee_id !== id)) throw new Error('Someone else already uses that email.');
+        // Keep contracts that aren't listed any more, so old choices aren't lost by editing.
+        const hidden = ((a && a.contract_ids) || []).filter((c) => !won.some(([w]) => w === c));
+        return save(() => store.save('hr_portal_access', { ...(a ? { id: a.id } : { employee_id: id }), email, contract_ids: [...hidden, ...won.map(([c]) => c).filter((c) => v['c_' + c])] }), a ? 'Saved' : 'Access given. Next, get their sign-in link.');
+      },
+    });
+  }
+  async function portalLink(id) {
+    const a = find('hr_portal_access', id);
+    if (!confirm(`Make a sign-in link for ${a.email}? It lets whoever opens it set the password, so send it only to them. Any earlier link stops working.`)) return;
+    try {
+      const token = await store.portalLink(id);
+      const url = `${location.origin}/login/#setup=${token}`;
+      openForm({ title: 'Sign-in link', save: 'Copy link', data: { url }, fields: [{ html: `Send this to <b>${esc(a.email)}</b>. It works once and expires in about an hour, unless you changed that in Supabase.` }, { k: 'url', label: 'Link', full: true }],
+        ready: () => $('#hrf_url').select(), onSave: async () => { await navigator.clipboard.writeText(url); toast('Copied'); return true; } });
+    } catch (err) { toast(err.message); }
+  }
+
   // ---------- Actions ----------
   const find = (t, id) => db[t].find((x) => x.id === id);
   const actions = {
@@ -635,6 +693,18 @@
     'new-comp': (id) => editRow('hr_compensation', 'pay rate', payFields(), null, { fixed: { employee_id: id } }),
     'edit-comp': (id) => editRow('hr_compensation', 'pay rate', payFields(), find('hr_compensation', id)),
     'new-check': (id) => editRow('hr_checklist', 'step', [{ k: 'title', label: 'Step', full: true, ...req }, { k: 'due_date', label: 'Due', type: 'date' }], null, { fixed: { employee_id: id, kind: person(id).status === 'terminated' ? 'offboarding' : 'onboarding' } }),
+    'edit-access': (id) => editAccess(id),
+    'portal-link': (id) => portalLink(id),
+    'remove-access': (id) => confirm(`Remove portal access for ${find('hr_portal_access', id).email}? They lose it right away. Their records stay.`) && save(() => store.remove('hr_portal_access', id), 'Access removed'),
+    'edit-announcement': (id) => editRow('hr_announcements', 'announcement', [{ k: 'title', label: 'Title', full: true, ...req }, { k: 'body', label: 'Message', type: 'textarea' }, { k: 'starts_on', label: 'Show from', type: 'date', ...req, value: today() }, { k: 'ends_on', label: 'Until', type: 'date', hint: 'Blank keeps it up.' }], id && find('hr_announcements', id)),
+    answer: (id) => {
+      const q = find('hr_requests', id);
+      const tips = { bank: '<b>Call them on a number you already have before changing where their pay goes.</b> Fake direct deposit requests are a common scam. Then update Payment on their page.', tax: 'Get a signed Form W-4 (or VA-4), update their Tax setup, then mark this done.', benefits: 'Update their enrollment under Benefits, then mark this done.' };
+      openForm({ title: `${label(REQUEST_KINDS, q.kind)}: ${nameOf(person(q.employee_id))}`, data: { ...q, status: q.status === 'open' ? 'done' : q.status }, save: 'Save',
+        fields: [...(tips[q.kind] ? [{ html: tips[q.kind] }] : []), { k: 'status', label: 'Mark as', type: 'select', options: [['done', 'Done'], ['denied', 'Denied'], ['open', 'Still open']], ...req }, { k: 'response', label: 'Answer they will see', type: 'textarea' }],
+        onSave: (v) => save(() => store.save('hr_requests', { id, ...v }), 'Saved') });
+    },
+    'open-file': async (path) => { try { const a = document.createElement('a'); a.href = await store.fileUrl(path); a.click(); } catch (err) { toast('Could not open the file: ' + err.message); } },
     'new-doc-for': (id) => actions['edit-document'](null, id),
 
     'edit-job': (id) => editRow('hr_jobs', 'role', [{ k: 'title', label: 'Title', full: true, ...req }, { k: 'status', label: 'Status', type: 'select', options: JOB_STATUS, ...req, value: 'open' }, { k: 'openings', label: 'Openings', type: 'number', step: 1, min: 1, ...req, value: 1 }, { k: 'department', label: 'Department' }, { k: 'location', label: 'Location' }, { k: 'contract_id', label: 'For contract', type: 'select', options: ctx.contracts().map((c) => [c.id, c.title]) }, { k: 'target_date', label: 'Target start', type: 'date' }, { k: 'pay_min', label: 'Pay from ($)', type: 'number' }, { k: 'pay_max', label: 'Pay to ($)', type: 'number' }, { k: 'description', label: 'Description', type: 'textarea' }], id && find('hr_jobs', id)),
@@ -702,14 +772,15 @@
     file: (key) => openForm({ title: `Mark filed: ${key}`, fields: [{ k: 'issued_on', label: 'Date filed', type: 'date', ...req, value: today() }, { k: 'location', label: 'Confirmation number' }], onSave: (v) => save(() => store.save('hr_documents', { kind: 'filing', title: key, ...v }), 'Marked filed') }),
     unfile: (id) => confirm('Mark this as not filed?') && save(() => store.remove('hr_documents', id), 'Updated'),
 
-    'edit-plan': (id) => editRow('hr_plans', 'plan', [{ k: 'name', label: 'Name', full: true, ...req }, { k: 'kind', label: 'Type', type: 'select', options: PLAN_KINDS, ...req }, { k: 'tax_treatment', label: 'Tax treatment', type: 'select', options: TREATMENTS, ...req, hint: 'Before-tax health deductions need a written Section 125 plan.' }, { k: 'carrier', label: 'Provider' }, { k: 'policy_number', label: 'Policy number' }, { k: 'renewal_date', label: 'Renews', type: 'date' }, { k: 'active', label: 'Active', type: 'check', value: true }, { k: 'notes', label: 'Notes', type: 'textarea' }], id && find('hr_plans', id), {
+    'edit-plan': (id) => editRow('hr_plans', 'plan', [{ k: 'name', label: 'Name', full: true, ...req }, { k: 'kind', label: 'Type', type: 'select', options: PLAN_KINDS, ...req }, { k: 'tax_treatment', label: 'Tax treatment', type: 'select', options: TREATMENTS, ...req, hint: 'Before-tax health deductions need a written Section 125 plan.' }, { k: 'carrier', label: 'Provider' }, { k: 'policy_number', label: 'Policy number' }, { k: 'renewal_date', label: 'Renews', type: 'date' }, { k: 'active', label: 'Active', type: 'check', value: true }, ...portalFields([{ k: 'employee_info', label: 'What employees see about it', type: 'textarea' }, { k: 'info_link', label: 'Link to plan details', type: 'url', full: true }]), { k: 'notes', label: portalReady ? 'Notes (HR only)' : 'Notes', type: 'textarea' }], id && find('hr_plans', id), {
       ready: (form) => { form.elements.kind.onchange = (ev) => { const k = ev.target.value; form.elements.tax_treatment.value = k === '401k' ? 'traditional' : ['health', 'dental', 'vision', 'hsa', 'fsa'].includes(k) ? 'section125' : 'posttax'; }; } }),
     'edit-enrollment': (id) => editRow('hr_enrollments', 'enrollment', [{ k: 'employee_id', label: 'Who', type: 'select', options: people().filter((e) => e.worker_type === 'employee').map((e) => [e.id, nameOf(e)]), ...req }, { k: 'plan_id', label: 'Plan', type: 'select', options: db.hr_plans.filter((p) => p.active || id).map((p) => [p.id, p.name]), ...req }, { k: 'start_date', label: 'From', type: 'date', ...req, value: today() }, { k: 'end_date', label: 'Until', type: 'date' }, { k: 'coverage', label: 'Coverage', full: true, hint: 'For example: employee and family.' }, { section: 'Per payroll' }, { k: 'employee_amount', label: 'Employee pays ($)', type: 'number', zero: true }, { k: 'employee_pct', label: 'Employee pays (% of pay)', type: 'number', max: 100, zero: true }, { k: 'employer_amount', label: 'Company pays ($)', type: 'number', zero: true }, { k: 'employer_pct', label: 'Company pays (% of pay)', type: 'number', max: 100, zero: true }], id && find('hr_enrollments', id)),
     'edit-expense': (id) => editRow('hr_expenses', 'expense', [{ k: 'employee_id', label: 'Who paid', type: 'select', options: peopleOpts(), ...req }, { k: 'expense_date', label: 'Date', type: 'date', ...req, value: today() }, { k: 'amount', label: 'Amount ($)', type: 'number', min: 0.01, ...req }, { k: 'category', label: 'Category', type: 'select', options: opts(EXPENSE_KINDS), ...req }, { k: 'description', label: 'What it was for', full: true, ...req }, { k: 'contract_id', label: 'Charge to contract', type: 'select', options: wonContracts() }, { k: 'receipt_link', label: 'Receipt link', type: 'url' }], id && find('hr_expenses', id)),
     'approve-expense': (id) => save(() => store.save('hr_expenses', { id, status: 'approved' }), 'Approved'),
     'deny-expense': (id) => save(() => store.save('hr_expenses', { id, status: 'denied' }), 'Denied'),
-    'edit-review': (id) => editRow('hr_reviews', 'review or training', [{ k: 'employee_id', label: 'Who', type: 'select', options: peopleOpts(!!id), ...req }, { k: 'kind', label: 'Type', type: 'select', options: REVIEW_KINDS, ...req }, { k: 'title', label: 'Title', full: true, ...req }, { k: 'due_date', label: 'Due', type: 'date' }, { k: 'completed_on', label: 'Completed', type: 'date' }, { k: 'reviewer', label: 'Reviewer' }, { k: 'rating', label: 'Rating (1–5)', type: 'number', step: 1, min: 1, max: 5 }, { k: 'summary', label: 'Summary', type: 'textarea' }], id && find('hr_reviews', id)),
-    'edit-document': (id, who) => editRow('hr_documents', 'document', [{ k: 'kind', label: 'Type', type: 'select', options: opts(DOC_KINDS), ...req }, { k: 'title', label: 'Name', ...req }, { k: 'employee_id', label: 'Who', type: 'select', options: peopleOpts(true), value: who, hint: 'Blank for a company document.' }, { k: 'issued_on', label: 'Dated', type: 'date' }, { k: 'expires_on', label: 'Expires', type: 'date' }, { k: 'location', label: 'Where it\'s kept', hint: 'A link or a place.' }, { k: 'notes', label: 'Notes', type: 'textarea' }], id && find('hr_documents', id)),
+    'edit-review': (id) => editRow('hr_reviews', 'review or training', [{ k: 'employee_id', label: 'Who', type: 'select', options: peopleOpts(!!id), ...req }, { k: 'kind', label: 'Type', type: 'select', options: REVIEW_KINDS, ...req }, { k: 'title', label: 'Title', full: true, ...req }, { k: 'due_date', label: 'Due', type: 'date' }, { k: 'completed_on', label: 'Completed', type: 'date' }, { k: 'reviewer', label: 'Reviewer' }, { k: 'rating', label: 'Rating (1–5)', type: 'number', step: 1, min: 1, max: 5 }, { k: 'summary', label: 'Summary', type: 'textarea' }, ...portalFields([{ k: 'shared', label: 'Let them see this in the employee portal', type: 'check' }])], id && find('hr_reviews', id)),
+    'edit-document': (id, who) => editRow('hr_documents', 'document', [{ k: 'kind', label: 'Type', type: 'select', options: opts(DOC_KINDS), ...req }, { k: 'title', label: 'Name', ...req }, { k: 'employee_id', label: 'Who', type: 'select', options: peopleOpts(true), value: who, hint: 'Blank for a company document.' }, { k: 'issued_on', label: 'Dated', type: 'date' }, { k: 'expires_on', label: 'Expires', type: 'date' }, { k: 'location', label: 'Where it\'s kept', hint: 'A link or a place.' }, ...portalFields([{ k: 'file', label: id && find('hr_documents', id).file_path ? 'Replace the file' : 'File', type: 'file', hint: 'PDF or photo, up to 10 MB.' }, { k: 'shared', label: 'Share in the employee portal (with them, or with everyone if it\'s a company document)', type: 'check' }, { k: 'needs_ack', label: 'Ask people to acknowledge they read it', type: 'check' }]), { k: 'notes', label: portalReady ? 'Notes (HR only)' : 'Notes', type: 'textarea' }], id && find('hr_documents', id),
+      { before: async ({ file, ...v }) => (file ? { ...v, file_path: await uploadDocument(file) } : v) }),
 
     report: async (k) => { try { await makeReport(k); } catch (err) { toast('Download failed: ' + err.message); } },
     'edit-settings': () => openForm({ title: 'Settings', data: settings(), fields: [{ section: 'Company' }, { k: 'company', label: 'Legal name', ...req }, { k: 'ein', label: 'EIN' }, { k: 'address', label: 'Address', full: true }, { section: 'Pay' }, { k: 'frequency', label: 'Pay schedule', type: 'select', options: P.FREQUENCIES, ...req }, { k: 'pay_lag_days', label: 'Days from period end to payday', type: 'number', step: 1, max: 31, ...req }, { k: 'two_person', label: 'The person who starts a payroll can\'t approve it', type: 'check' }, { section: 'Tax deposits' }, { k: 'federal_deposits', label: 'Federal', type: 'select', ...req, options: [['monthly', 'Monthly'], ['semiweekly', 'Semi-weekly']] }, { k: 'va_deposits', label: 'Virginia', type: 'select', ...req, options: [['quarterly', 'Quarterly'], ['monthly', 'Monthly'], ['semiweekly', 'Semi-weekly']] }], onSave: (v) => saveSettings(v) }),
