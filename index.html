@@ -113,7 +113,7 @@ nav a:hover{background-size:100% 2px;color:var(--gold)}
 /* company identifiers, after the facts bar on the CarriSys page */
 .facts{background:var(--olive);color:#fff;padding:30px 0}
 .facts .few{display:none}
-.facts dl{display:grid;grid-template-columns:1.35fr 1.15fr .7fr 1fr 1.6fr 1fr;gap:28px 32px}
+.facts dl{display:grid;grid-template-columns:1.7fr 1.15fr .7fr .8fr 1fr .9fr;gap:28px 32px}
 .facts div div{border-left:3px solid var(--gold);padding-left:15px}
 .facts dt{font-size:12px;line-height:1.3;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:#c9c8bd;margin-bottom:5px}
 .facts dd{font-size:16px;line-height:1.35;font-weight:600}
@@ -184,9 +184,11 @@ nav a:hover{background-size:100% 2px;color:var(--gold)}
 .naics .sheet{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .4s,visibility 0s .4s}
 .naics.open .sheet{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .4s}
 .naics ul{overflow:hidden;min-height:0;list-style:none;columns:2;column-gap:clamp(32px,5vw,80px)}
-.naics li{display:flex;gap:24px;align-items:baseline;break-inside:avoid;padding:17px 0;border-bottom:1px solid var(--line);line-height:1.4}
+.naics li{display:flex;gap:24px;align-items:baseline;break-inside:avoid;padding:17px 14px;border-bottom:1px solid var(--line);line-height:1.4}
 .naics li b{flex:none;width:72px;font-weight:600;font-variant-numeric:tabular-nums}
 .naics li span{color:var(--muted)}
+.naics .one{background:linear-gradient(90deg,var(--pale),transparent)}.naics .one span{color:var(--ink)}
+.naics em{margin-left:auto;font:600 12px/1 var(--sans);text-transform:uppercase;color:var(--paper);background:var(--olive);border-radius:4px;padding:6px 8px}
 .naics ul::before{content:"";display:block;column-span:all;height:20px}
 
 /* statements */
@@ -314,7 +316,7 @@ dialog .alt{font-size:14px;color:var(--muted);margin-top:20px}dialog .alt a{colo
   .about .btn{flex:1 1 100%;justify-content:center}
   .about .flag{min-height:0;aspect-ratio:4/3}.about .flag>img{object-position:50% 45%}
   .about .badge{right:var(--pad);bottom:-30px;width:88px;padding:7px;z-index:1}
-  .naics ul{columns:1}.naics li{gap:14px;padding:14px 0}.naics li b{width:64px}.naics .btn{width:100%;justify-content:center}
+  .naics ul{columns:1}.naics li{gap:14px;padding:14px 10px}.naics li b{width:64px}.naics .btn{width:100%;justify-content:center}
   .caps{padding-block:72px}.pick{margin-top:26px}.pick h3{font-size:22px}.pick button{min-height:60px}
   .view .tx{margin-top:-44px;padding:62px 20px 24px;clip-path:polygon(0 40px,100% 0,100% 100%,0 100%)}.view .tx::before{clip-path:polygon(0 44px,100% 4px,100% 100%,0 100%)}.view p{font-size:16px}
   .say{padding:64px 0 40px}.say .pic{width:60%}.say .txt{padding-top:0}.ctl .n,.ctl .a{min-width:0}
@@ -373,7 +375,7 @@ dialog .alt{font-size:14px;color:var(--muted);margin-top:20px}dialog .alt a{colo
   <div><dt>UEI</dt><dd>YC36ZMSF7SY3</dd></div>
   <div><dt>CAGE</dt><dd>20XF0</dd></div>
   <div><dt>SAM.gov</dt><dd>Active</dd></div>
-  <div><dt>NAICS</dt><dd><span class="all">541511 · 541512 · 541519</span><span class="few">541511</span> <a href="#naics" style="text-decoration:underline;text-underline-offset:3px;white-space:nowrap"><span class="all">+7 more</span><span class="few">+9 more</span></a></dd></div>
+  <div><dt>Primary NAICS</dt><dd><a href="#capabilities" style="text-decoration:underline;text-underline-offset:3px">541512</a></dd></div>
   <div><dt>Location</dt><dd>Ashburn, VA</dd></div>
 </dl></div></section>
 </div>
@@ -420,8 +422,8 @@ dialog .alt{font-size:14px;color:var(--muted);margin-top:20px}dialog .alt a{colo
   <div class="naics" id="naics">
     <button class="btn" aria-expanded="false" aria-controls="codes"><span>View all NAICS codes</span><i aria-hidden="true"></i></button>
     <div class="sheet" id="codes"><ul>
+      <li class="one"><b>541512</b><span>Computer Systems Design Services</span><em>Primary</em></li>
       <li><b>541511</b><span>Custom Computer Programming Services</span></li>
-      <li><b>541512</b><span>Computer Systems Design Services</span></li>
       <li><b>541519</b><span>Other Computer Related Services</span></li>
       <li><b>541611</b><span>Administrative Management and General Management Consulting Services</span></li>
       <li><b>541613</b><span>Marketing Consulting Services</span></li>
@@ -533,7 +535,7 @@ b.onpointerenter=e=>{if(side.matches&&e.pointerType==='mouse')t=setTimeout(()=>p
 side.onchange=()=>{if(side.matches&&!$('.pick>.on'))pick(cl[0])};
 $$('footer a[href="#capabilities"]').forEach((a,i)=>a.onclick=()=>cl[i]&&pick(cl[i]));
 
-// all NAICS codes: opened by its button, or by the "more" link in the green band
+// all NAICS codes: opened by its button, or by the primary code in the green band
 const nx=$('#naics'),nb=$('#naics button');
 const codes=o=>{nx.classList.toggle('open',o);nb.setAttribute('aria-expanded',o);nb.firstElementChild.textContent=o?'Hide NAICS codes':'View all NAICS codes'};
 nb.onclick=()=>codes(!nx.classList.contains('open'));
