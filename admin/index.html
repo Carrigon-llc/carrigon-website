@@ -11,6 +11,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700&family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,350&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="config.js"></script>
+  <link rel="stylesheet" href="hr/hr.css">
+  <script src="hr/engine.js"></script>
+  <script src="hr/hr.js"></script>
+  <script src="hr/demo.js"></script>
   <script>
     // Theme: the saved choice, or the device setting until one is made.
     // Runs before the page draws so it never flashes the wrong colors.
@@ -137,14 +141,14 @@
     }
     .top-inner {
       max-width: 1320px; margin: 0 auto; padding: 0 24px;
-      display: flex; align-items: center; gap: 24px; height: 64px;
+      display: flex; align-items: center; gap: 16px; height: 64px;
     }
     .brand { color: var(--gold); font-weight: 800; letter-spacing: 0.08em; text-decoration: none; font-size: 1.15rem; white-space: nowrap; }
     .brand small { color: #888; font-weight: 500; letter-spacing: 0.1em; font-size: 0.68rem; margin-left: 8px; text-transform: uppercase; }
     nav.tabs { display: flex; gap: 4px; flex: 1 0 auto; }
     nav.tabs button {
       background: none; border: none; color: #ccc; cursor: pointer;
-      padding: 8px 14px; border-radius: 6px; font-size: 0.875rem; font-weight: 500;
+      padding: 8px 9px; border-radius: 6px; font-size: 0.85rem; font-weight: 500;
       white-space: nowrap;
     }
     nav.tabs button:hover { color: var(--gold); }
@@ -479,6 +483,7 @@
         <button role="tab" data-tab="tasks" aria-selected="false">Tasks</button>
         <button role="tab" data-tab="dashboard" aria-selected="false">Dashboard</button>
         <button role="tab" data-tab="contracts" aria-selected="false">Contracts</button>
+        <button role="tab" data-tab="hr" aria-selected="false">HR &amp; Payroll</button>
         <button role="tab" data-tab="search" aria-selected="false">Opportunity Search</button>
         <button role="tab" data-tab="analyze" aria-selected="false">Analyze</button>
       </nav>
@@ -493,7 +498,7 @@
 
   <main>
     <div class="banner" id="demoBanner" hidden>
-      Demo mode: <code>admin/config.js</code> doesn't have your Supabase project yet, so this preview uses sample data and nothing is saved.
+      Demo mode: this preview uses sample data and nothing is saved.
     </div>
 
     <!-- TASKS -->
@@ -542,6 +547,15 @@
       <div class="card">
         <h3>Profit &amp; loss by won contract</h3>
         <div class="table-wrap"><table id="pnlTable"></table></div>
+      </div>
+    </section>
+
+    <!-- HR & PAYROLL (admin/hr/) -->
+    <section data-panel="hr" hidden>
+      <select id="hrNavSelect" aria-label="HR section"></select>
+      <div class="hr-layout">
+        <nav id="hrNav" aria-label="HR sections"></nav>
+        <div id="hrBody"></div>
       </div>
     </section>
 
@@ -840,6 +854,34 @@
   </form>
 </dialog>
 
+<!-- HR: one form dialog for every record type, and the pay stub -->
+<dialog id="hrDialog" aria-labelledby="hrDialogTitle">
+  <form id="hrForm" method="dialog">
+    <div class="modal-head">
+      <h3 id="hrDialogTitle"></h3>
+      <button type="button" class="x" data-close aria-label="Close">×</button>
+    </div>
+    <div class="modal-body"><div class="form-grid" id="hrFormBody"></div></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-danger" id="hrFormDelete" hidden>Delete</button>
+      <p id="hrFormError" role="alert"></p>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" id="hrFormSave">Save</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="hrStub" aria-label="Pay stub">
+  <div class="modal-head">
+    <h3>Pay stub</h3>
+    <button type="button" class="x" data-close aria-label="Close">×</button>
+  </div>
+  <div class="modal-body" id="hrStubBody"></div>
+  <div class="modal-foot">
+    <button type="button" class="btn" data-close>Close</button>
+    <button type="button" class="btn btn-primary" id="hrPrint">Print or save as PDF</button>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -917,7 +959,8 @@
   const cfg = window.CARRIGON_ADMIN_CONFIG || {};
   const configured = cfg.supabaseUrl && !cfg.supabaseUrl.includes('YOUR-PROJECT') && cfg.supabaseAnonKey && !cfg.supabaseAnonKey.includes('YOUR-');
   const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-  const DEMO = !configured && isLocal;
+  // On localhost, /admin/?demo opens the sample data even when Supabase is configured.
+  const DEMO = isLocal && (!configured || new URLSearchParams(location.search).has('demo'));
 
   function makeSupabaseApi() {
     const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
@@ -998,6 +1041,20 @@
       },
       async getScoutReport(fileName) { return unwrap(await sb.from('scout_reports').select('*').eq('file_name', fileName).single()); },
       async saveScoutReport(row) { unwrap(await sb.from('scout_reports').upsert({ ...row, uploaded_at: new Date().toISOString() })); },
+      hr: {
+        async list(table) { return fetchAll(() => sb.from(table).select('*').order('id')); },
+        async recentAudit() { return unwrap(await sb.from('hr_audit').select('*').order('id', { ascending: false }).limit(1000)); },
+        // Rows with an id are updated, others added. isNew adds a row that brings its own id.
+        async save(table, row, isNew) {
+          if (row.id && !isNew) {
+            const { id, ...rest } = row;
+            return unwrap(await sb.from(table).update(rest).eq('id', id).select().single());
+          }
+          return unwrap(await sb.from(table).insert(row).select().single());
+        },
+        async remove(table, id) { unwrap(await sb.from(table).delete().eq('id', id)); },
+        async rpc(name, args) { return unwrap(await sb.rpc(name, args)); },
+      },
     };
   }
 
@@ -1112,6 +1169,7 @@
       },
       async getScoutReport(fileName) { return scoutReports[fileName]; },
       async saveScoutReport(row) { scoutReports[row.file_name] = { ...row, uploaded_by: 'demo@carrigon.com', uploaded_at: new Date().toISOString() }; },
+      hr: window.makeHrDemoStore(DEMO_ME),
     };
   }
 
@@ -1185,6 +1243,7 @@
     show('app');
     me = (session?.user?.email || '').toLowerCase();
     await Promise.all([loadContracts(), loadAnalysisSettings(), loadScout(), loadTasks()]);
+    if (!$('[data-panel="hr"]').hidden) CarrigonHR.open();
   }
 
   function setLoginMsg(text, kind) {
@@ -1278,6 +1337,7 @@
     await api.signOut();
     contracts = [];
     clearTasks();
+    CarrigonHR.clear();
     show('login');
   });
 
@@ -2576,6 +2636,11 @@ Best fits: small-business set-aside IT services, staffing and O&M contracts too 
     else if (saved) toast(`Uploaded ${saved} report${saved === 1 ? '' : 's'}`);
     if (saved) await loadScout(lastDate);
   });
+
+  // ---------- HR & Payroll (admin/hr/) ----------
+  // Its data loads only when the tab is opened.
+  CarrigonHR.init({ $, $$, esc, toast, fmtDate, money, buildXlsx, store: api.hr, contracts: () => contracts, me: () => me });
+  $('nav.tabs [data-tab="hr"]').addEventListener('click', () => CarrigonHR.open());
 
   // ---------- Start ----------
   (async () => {

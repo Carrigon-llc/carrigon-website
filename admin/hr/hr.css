@@ -1,0 +1,77 @@
+/* HR & Payroll tab. Colors and base components come from admin/index.html. */
+.hr-layout { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 28px; align-items: start; }
+#hrNav { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 2px; }
+#hrNav button { text-align: left; background: none; border: none; border-radius: 6px; padding: 8px 12px; cursor: pointer; font-size: 0.875rem; color: var(--ink-2); }
+#hrNav button:hover { background: var(--muted-bg); color: var(--ink); }
+#hrNav button[aria-current] { background: var(--muted-bg); color: var(--ink); font-weight: 700; }
+#hrNavSelect { display: none; width: 100%; height: 44px; padding: 0 12px; margin-bottom: 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: 16px; }
+.kpis.hr-kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpis.hr-kpis .value { font-size: 1.35rem; overflow-wrap: anywhere; }
+.grid-2.hr-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.hr-card { margin-bottom: 16px; }
+.hr-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.hr-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+td .hr-actions { flex-wrap: nowrap; }
+.hr-link { background: none; border: none; padding: 0; cursor: pointer; text-align: left; font-weight: 600; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.hr-link:hover { text-decoration-color: currentColor; }
+.hr-back { font-size: 0.82rem; color: var(--ink-2); margin-bottom: 14px; }
+.hr-note { font-size: 0.8rem; color: var(--ink-2); line-height: 1.5; margin-top: 10px; }
+.hr-code { background: var(--muted-bg); padding: 12px; border-radius: 6px; margin-top: 12px; overflow-x: auto; font-size: 0.8rem; }
+.hr-todo, .hr-checks { list-style: none; font-size: 0.85rem; }
+.hr-todo li { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.hr-todo li:last-child, .hr-checks li:last-child { border-bottom: none; }
+.hr-todo .hr-link { font-weight: 500; text-decoration: none; }
+.hr-todo .hr-link:hover { text-decoration: underline; }
+.hr-todo .sub, .hr-checks .sub { color: var(--ink-3); }
+.hr-checks li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.hr-checks label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.hr-checks input { margin-top: 2px; accent-color: var(--green); }
+.hr-checks li > span { white-space: nowrap; font-size: 0.78rem; }
+.bar-row.hr-bar { grid-template-columns: 76px 1fr 64px; }
+.hr-facts { font-size: 0.85rem; }
+.hr-facts > div { display: grid; grid-template-columns: minmax(110px, 40%) minmax(0, 1fr); gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }
+.hr-facts > div:last-child { border-bottom: none; }
+.hr-facts dt { color: var(--ink-2); }
+.hr-facts dd { overflow-wrap: anywhere; }
+.hr-msg { font-size: 0.76rem; color: var(--warn); margin-top: 4px; max-width: 300px; }
+.hr-msg.bad { color: var(--bad); font-weight: 600; }
+.hr-report { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 0.88rem; }
+.hr-report:last-child { border-bottom: none; }
+.hr-report p { color: var(--ink-2); font-size: 0.8rem; margin-top: 2px; }
+.hr-inline { display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem; }
+.hr-grow { flex: 1; }
+.toolbar.hr-ts-foot { margin: 14px 0 0; }
+.hr-grid th, .hr-grid td { padding: 8px 6px; vertical-align: middle; }
+.hr-grid td:first-child { min-width: 150px; }
+.hr-hours { width: 62px; height: 36px; padding: 0 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); text-align: right; font-variant-numeric: tabular-nums; }
+.hr-hours:invalid { border-color: var(--bad); }
+.hr-hours:disabled { background: var(--muted-bg); color: var(--ink-3); }
+#hrBody table select { padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+#hrBody tfoot th { border-top: 1px solid var(--line); border-bottom: none; color: var(--ink); font-size: 0.8rem; letter-spacing: 0; text-transform: none; }
+.hr-form-note { font-size: 0.8rem; color: var(--ink-2); line-height: 1.5; margin-bottom: 10px; }
+#hrDialog .field small { color: var(--ink-3); font-size: 0.74rem; }
+#hrFormError { color: var(--bad); font-size: 0.82rem; margin: 0; flex: 1; }
+.hr-stub { font-size: 0.86rem; line-height: 1.5; }
+.hr-stub-top { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.hr-stub .num { text-align: right; }
+.hr-stub table { margin: 14px 0; }
+.hr-stub .sub { color: var(--ink-2); font-size: 0.78rem; margin-top: 8px; }
+
+@media (max-width: 1320px) { #hrNav { top: 108px; } }
+@media (max-width: 1100px) { .kpis.hr-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid-2.hr-even { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) {
+  .hr-layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  #hrNav { display: none; }
+  #hrNavSelect { display: block; }
+  .hr-hours, #hrDialog input, #hrDialog select, #hrDialog textarea { font-size: 16px; }
+}
+@media (max-width: 560px) { .hr-todo li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+/* Printing a pay stub prints only the stub, always in light colors. */
+@media print {
+  body:has(#hrStub[open]) > *:not(#hrStub) { display: none !important; }
+  #hrStub[open] { position: static; width: 100%; background: #fff; color: #000; }
+  #hrStub .modal-head, #hrStub .modal-foot { display: none; }
+  #hrStub .modal-body { max-height: none; overflow: visible; }
+  #hrStub * { color: #000 !important; }
+}

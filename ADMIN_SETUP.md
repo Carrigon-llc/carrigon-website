@@ -9,6 +9,7 @@ The admin portal lives at **carrigon.com/admin/**. The site is still served by G
 - **Opportunity analysis:** the `analyze-opportunities` Edge Function sends an uploaded SAM.gov CSV to Claude, which scores each opportunity against Carrigon's profile. It holds the Claude API key.
 
 When you open `/admin/` on localhost before setup, it runs in **demo mode** with sample data.
+After setup, open `http://localhost:3000/admin/?demo` to get the sample data again.
 
 ## 1. Create the Supabase project
 
@@ -28,6 +29,7 @@ In **SQL Editor**, paste and run each file in `supabase/migrations/` in name ord
 5. `20261211000100_scout_ingest.sql`
 6. `20261228000000_tasks.sql`
 7. `20261228000100_task_hours_any_amount.sql`
+8. `20261228000200_hr_payroll.sql`
 
 ## 3. Add admin users
 
@@ -114,6 +116,43 @@ The export doesn't include agency names, so the ranking uses the title, descript
 - **Download spreadsheet** saves an Excel file with every task on one sheet and every time entry on another.
 
 Who added a task, last changed it, or logged hours comes from the login and can't be edited. People can only remove their own time entries, but anyone can delete a whole task, which also deletes all hours logged on it.
+
+## Using the HR & Payroll tab
+
+### Turn it on
+
+1. Run `supabase/migrations/20261228000200_hr_payroll.sql` in the SQL Editor.
+2. Let each person in. Being a portal admin isn't enough to see pay data:
+
+   ```sql
+   insert into public.hr_access (email) values ('you@carrigon.com');
+   ```
+
+3. On the tab, open **Settings** and enter the EIN, pay schedule, and the unemployment rate from each state's notice. The starting rates (VA 2.5%, FL 2.7%) are typical new-employer rates, not yours.
+
+### Run a payroll
+
+1. Enter hours in **Timesheets** and approve them. Only approved hours are paid.
+2. **Start payroll**, check each person, and use **Adjust** for bonuses or one-time changes.
+3. **Approve payroll.** This locks the hours, time off and expenses it used.
+4. Send the money from your bank, using **Download payment list**, then **Mark paid**.
+5. Make the deposits listed under **Taxes & filings** on the agency sites, and record them.
+
+Approve payrolls in pay-date order, because year-to-date limits depend on it. To undo one, void the newest first.
+
+### What it does and doesn't do
+
+- It works out pay, taxes, due dates and the numbers for each form. It does **not** move money or file anything.
+- Partners (K-1) and contractors (1099) have no tax withheld. LLC members normally can't be W-2 employees of their own LLC.
+- State income tax is built in for Virginia and states without one. Other states need a flat % on the person's profile.
+- It doesn't support nonresident alien withholding, tips, local income taxes, or state daily overtime rules.
+- Before-tax health deductions still count toward state unemployment wages here. Check your state's rule before filing.
+- Full SSNs and bank account numbers are never stored, only the last 4 digits. Enter the full ones directly at the SSA, IRS and bank.
+- Every change is recorded. Download it from **Reports → Change history**.
+
+### Every December
+
+Add the new year to `TAX` in `admin/hr/engine.js`: IRS Pub. 15 and 15-T, the SSA wage base, the 401(k) limit, and Virginia's withholding formula. Payrolls with a pay date in a year that isn't there are blocked. Virginia has said its 2028 tables come out in fall 2027.
 
 ## Using the Daily Contract Search tab
 
