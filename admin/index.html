@@ -13,6 +13,7 @@
   <script src="config.js"></script>
   <style>
     :root {
+      color-scheme: light dark;
       --bg: #f5f4f0;
       --surface: #ffffff;
       --ink: #1a1a1a;
@@ -314,6 +315,39 @@
     .md table { font-size: 0.82rem; }
     .md td, .md th { overflow-wrap: normal; }
 
+    /* TASKS */
+    .task-add { display: grid; grid-template-columns: minmax(0, 1fr) 160px 110px auto; gap: 12px; align-items: end; margin-bottom: 18px; padding: 16px; }
+    .task-add .field { margin: 0; }
+    .task-add .btn { height: 38px; }
+    .task-add input, #taskDialog .field input, #taskDialog .field select, #hoursDialog .field input { width: 100%; height: 38px; }
+    .task-bar { display: flex; gap: 10px; justify-content: space-between; align-items: flex-start; }
+    .task-bar select { padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: 0.82rem; }
+    .task-list { list-style: none; padding: 0; overflow: hidden; }
+    .task { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 12px; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+    .task:last-child { border-bottom: none; }
+    .task-title { background: none; border: none; padding: 0; cursor: pointer; text-align: left; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+    .task-title:hover { text-decoration: underline; }
+    .task.done .task-title { color: var(--ink-3); text-decoration: line-through; }
+    .task-meta { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 4px; font-size: 0.78rem; color: var(--ink-2); }
+    .tstatus { border: 1px solid transparent; border-radius: 999px; padding: 5px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer; background: var(--muted-bg); color: var(--ink-2); }
+    .tstatus option { background: var(--surface); color: var(--ink); }
+    .tstatus[data-status="ongoing"] { background: var(--info-bg); color: var(--info); }
+    .tstatus[data-status="on_hold"] { background: var(--warn-bg); color: var(--warn); }
+    .tstatus[data-status="complete"] { background: var(--good-bg); color: var(--good); }
+    #hoursDialog { width: min(420px, calc(100vw - 32px)); }
+    #taskDialog { width: min(560px, calc(100vw - 32px)); }
+    .hour-picks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .time-log { list-style: none; padding: 0; font-size: 0.84rem; }
+    .time-log li { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); min-height: 44px; }
+    .time-log .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .time-log .sub { color: var(--ink-3); font-size: 0.75rem; }
+    .time-log b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .time-log .x { width: 36px; height: 36px; }
+
+    @media (max-width: 1240px) {
+      .top-inner { height: auto; padding: 12px 24px; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+      nav.tabs { order: 3; flex-basis: 100%; overflow-x: auto; }
+    }
     @media (max-width: 1100px) {
       .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .grid-2 { grid-template-columns: 1fr; }
@@ -321,10 +355,25 @@
     @media (max-width: 860px) {
       .search-layout { grid-template-columns: minmax(0, 1fr); }
       .filters { position: static; max-height: none; }
-      .top-inner { height: auto; padding: 12px 16px; flex-wrap: wrap; gap: 10px; }
-      nav.tabs { order: 3; flex-basis: 100%; overflow-x: auto; }
+      .top-inner { padding: 12px 16px; }
       .who span { display: none; }
       main { padding: 20px 16px 48px; }
+    }
+    @media (max-width: 640px) {
+      .task-add { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+      .task-add .field:first-child, .task-add .btn { grid-column: 1 / -1; }
+      /* 16px stops iOS zooming in when a field gets focus. */
+      .task-add input, #taskDialog .field input, #taskDialog .field select, #taskDialog .field textarea, #hoursDialog .field input { font-size: 16px; }
+      .task-add input, .task-add .btn, #taskDialog .field input, #taskDialog .field select, #hoursDialog .field input { height: 44px; }
+      .task-bar { flex-direction: column; }
+      .task-bar .tally { margin-bottom: 0; }
+      .task-bar .tally button { min-height: 36px; }
+      .task-bar select { width: 100%; height: 44px; margin-bottom: 12px; font-size: 16px; }
+      .task { grid-template-columns: auto auto; justify-content: space-between; padding: 14px 16px; row-gap: 10px; }
+      .task-main { grid-column: 1 / -1; }
+      .task .tstatus, .task .btn { min-height: 40px; padding-left: 14px; padding-right: 14px; }
+      .hour-picks .btn { min-height: 44px; }
+      #taskDialog .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 560px) {
       .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -376,6 +425,7 @@
       <a class="brand" href="../">★ CARRIGON<small>Admin</small></a>
       <nav class="tabs" role="tablist">
         <button role="tab" data-tab="scout" aria-selected="true">Daily Contract Search</button>
+        <button role="tab" data-tab="tasks" aria-selected="false">Tasks</button>
         <button role="tab" data-tab="dashboard" aria-selected="false">Dashboard</button>
         <button role="tab" data-tab="contracts" aria-selected="false">Contracts</button>
         <button role="tab" data-tab="search" aria-selected="false">Opportunity Search</button>
@@ -389,6 +439,29 @@
     <div class="banner" id="demoBanner" hidden>
       Demo mode: <code>admin/config.js</code> doesn't have your Supabase project yet, so this preview uses sample data and nothing is saved.
     </div>
+
+    <!-- TASKS -->
+    <section data-panel="tasks" hidden>
+      <div class="page-head">
+        <div>
+          <h2>Tasks</h2>
+          <p id="taskSummary">Shared tasks and the hours spent on them.</p>
+        </div>
+        <button class="btn" id="taskExportBtn" type="button">Download spreadsheet</button>
+      </div>
+      <div class="banner error" id="taskError" role="alert" hidden></div>
+      <form class="card task-add" id="taskAddForm">
+        <div class="field"><label for="ta_title">New task</label><input id="ta_title" maxlength="300" placeholder="What needs doing?" autocomplete="off" required /></div>
+        <div class="field"><label for="ta_due">Deadline</label><input id="ta_due" type="date" /></div>
+        <div class="field"><label for="ta_hours">Hours so far</label><input id="ta_hours" type="number" inputmode="decimal" min="0.25" max="24" step="0.25" placeholder="0" /></div>
+        <button class="btn btn-primary" type="submit" id="taskAddBtn">Add task</button>
+      </form>
+      <div class="task-bar">
+        <div class="tally" id="taskTally"></div>
+        <select id="taskPerson" aria-label="Assigned to"></select>
+      </div>
+      <ul class="card task-list" id="taskList" style="padding:0"></ul>
+    </section>
 
     <!-- DASHBOARD -->
     <section data-panel="dashboard" hidden>
@@ -645,6 +718,61 @@
   </form>
 </dialog>
 
+<!-- TASK EDITOR -->
+<dialog id="taskDialog" aria-labelledby="taskDialogTitle">
+  <form id="taskForm" method="dialog">
+    <div class="modal-head">
+      <h3 id="taskDialogTitle">Edit task</h3>
+      <button type="button" class="x" data-close aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="field full"><label for="t_title">Task</label><input id="t_title" name="title" maxlength="300" required /></div>
+        <div class="field"><label for="t_status">Status</label><select id="t_status" name="status"></select></div>
+        <div class="field"><label for="t_due_date">Deadline</label><input id="t_due_date" name="due_date" type="date" /></div>
+        <div class="field full"><label for="t_assigned_to">Assigned to</label><select id="t_assigned_to" name="assigned_to"></select></div>
+        <div class="field full"><label for="t_notes">Notes</label><textarea id="t_notes" name="notes"></textarea></div>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px">
+        <h3 style="font-size:0.95rem" id="taskHoursTotal">Hours</h3>
+        <button type="button" class="btn btn-sm" id="taskDialogLogBtn">+ Hours</button>
+      </div>
+      <ul class="time-log" id="taskTimeLog"></ul>
+      <p class="results-meta" id="taskHistory" style="margin:14px 0 0"></p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-danger" id="deleteTaskBtn">Delete</button>
+      <span style="flex:1"></span>
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" id="saveTaskBtn">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- LOG HOURS -->
+<dialog id="hoursDialog" aria-labelledby="hoursDialogTitle">
+  <form id="hoursForm" method="dialog">
+    <div class="modal-head">
+      <h3 id="hoursDialogTitle">Log hours</h3>
+      <button type="button" class="x" data-close aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <p id="hoursTask" style="font-size:0.88rem; color:var(--ink-2); margin-bottom:14px; overflow-wrap:anywhere"></p>
+      <div class="field">
+        <label for="h_hours">Hours</label>
+        <input id="h_hours" type="number" inputmode="decimal" min="0.25" max="24" step="0.25" required />
+        <div class="hour-picks" id="hourPicks"></div>
+      </div>
+      <div class="field"><label for="h_date">Date worked</label><input id="h_date" type="date" required /></div>
+      <div class="field"><label for="h_note">Note (optional)</label><input id="h_note" maxlength="500" autocomplete="off" /></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn btn-primary" id="saveHoursBtn">Log hours</button>
+    </div>
+  </form>
+</dialog>
+
 <div class="toast" id="toast" hidden></div>
 
 <script>
@@ -710,6 +838,8 @@
 
   function toast(msg) {
     const t = $('#toast');
+    // An open dialog covers the page, so show the message inside it.
+    ($$('dialog[open]').pop() || document.body).append(t);
     t.textContent = msg;
     t.hidden = false;
     clearTimeout(toast._t);
@@ -727,6 +857,15 @@
       auth: { persistSession: true, storageKey: 'carrigon-admin-auth' },
     });
     const unwrap = ({ data, error }) => { if (error) throw error; return data; };
+    // Supabase returns at most 1,000 rows per request, so read in pages.
+    const fetchAll = async (query) => {
+      const all = [];
+      for (;;) {
+        const page = unwrap(await query().range(all.length, all.length + 999));
+        all.push(...page);
+        if (page.length < 1000) return all;
+      }
+    };
     return {
       async session() { return (await sb.auth.getSession()).data.session; },
       onAuth(cb) { sb.auth.onAuthStateChange((event, session) => cb(event, session)); },
@@ -746,6 +885,14 @@
         return unwrap(await sb.from('contracts').insert(row).select().single());
       },
       async deleteContract(id) { unwrap(await sb.from('contracts').delete().eq('id', id)); },
+      async listPeople() { return unwrap(await sb.from('admin_users').select('email, display_name').order('created_at')); },
+      async listTasks() { return fetchAll(() => sb.from('tasks').select('*').order('created_at', { ascending: false }).order('id')); },
+      async listTaskTime() { return fetchAll(() => sb.from('task_time').select('*').order('work_date', { ascending: false }).order('created_at', { ascending: false }).order('id')); },
+      async addTask(row) { return unwrap(await sb.from('tasks').insert(row).select().single()); },
+      async updateTask(id, changes) { return unwrap(await sb.from('tasks').update(changes).eq('id', id).select().single()); },
+      async deleteTask(id) { unwrap(await sb.from('tasks').delete().eq('id', id)); },
+      async addTaskTime(row) { return unwrap(await sb.from('task_time').insert(row).select().single()); },
+      async deleteTaskTime(id) { unwrap(await sb.from('task_time').delete().eq('id', id)); },
       async samSearch(params) {
         const { data, error } = await sb.functions.invoke('sam-search', { body: { action: 'search', ...params } });
         if (error) {
@@ -805,6 +952,23 @@
       { id: 'd6', title: 'Strategic Communications Support', agency: 'Department of Energy', solicitation_number: '89303026RNA000044', naics_code: '541810', status: 'pursuing', response_deadline: iso(21) },
       { id: 'd7', title: 'IT Program Management Office Support', agency: 'Department of the Army', solicitation_number: 'W91QUZ26R0007', naics_code: '541611', status: 'lost', bid_submitted_on: iso(-95), bid_amount: 3300000 },
     ];
+    const DEMO_ME = 'demo@carrigon.com';
+    const DEMO_OTHER = 'michael@example.com';
+    const stamp = (offsetDays) => new Date(today.getTime() + offsetDays * 86400000).toISOString();
+    const demoTask = (id, title, status, assigned_to, due, by, ago, notes) => ({
+      id, title, status, assigned_to, due_date: due, notes: notes || null, created_by: by, created_at: stamp(-ago),
+      updated_by: by, updated_at: stamp(-ago), completed_at: status === 'complete' ? stamp(-1) : null });
+    let tasks = [
+      demoTask('t1', 'Draft capability statement for VA help desk bid', 'ongoing', DEMO_ME, iso(3), DEMO_OTHER, 6, 'Use the new one-page layout.'),
+      demoTask('t2', 'Renew SAM.gov registration', 'todo', DEMO_OTHER, iso(-2), DEMO_ME, 9),
+      demoTask('t3', 'Call CarriSys partners about teaming agreement', 'on_hold', DEMO_OTHER, null, DEMO_OTHER, 4),
+      demoTask('t4', 'Update LinkedIn banner', 'complete', DEMO_ME, iso(-1), DEMO_ME, 8),
+    ];
+    let taskTime = [
+      { id: 'h1', task_id: 't1', work_date: iso(0), hours: 2.5, note: 'First draft', created_by: DEMO_ME, created_at: stamp(0) },
+      { id: 'h2', task_id: 't1', work_date: iso(-1), hours: 1, note: null, created_by: DEMO_OTHER, created_at: stamp(-1) },
+      { id: 'h3', task_id: 't4', work_date: iso(-1), hours: 0.75, note: null, created_by: DEMO_ME, created_at: stamp(-1) },
+    ];
     const types = ['Solicitation', 'Combined Synopsis/Solicitation', 'Sources Sought', 'Presolicitation'];
     const agencies = ['DEPT OF DEFENSE.DEPT OF THE ARMY.AMC', 'VETERANS AFFAIRS, DEPARTMENT OF.TECHNOLOGY ACQUISITION CENTER', 'HOMELAND SECURITY, DEPARTMENT OF.CISA', 'GENERAL SERVICES ADMINISTRATION.FAS', 'HEALTH AND HUMAN SERVICES, DEPARTMENT OF.CMS'];
     const titles = ['Zero Trust Architecture Implementation', 'Agile Software Development Services', 'Records Management Consulting', 'Network Operations Center Support', 'Training Curriculum Development', 'Market Research Support Services', 'Help Desk Services – Region 4', 'Data Center Hosting Services'];
@@ -824,6 +988,23 @@
         return r;
       },
       async deleteContract(id) { rows = rows.filter((r) => r.id !== id); },
+      async listPeople() { return [{ email: DEMO_ME, display_name: 'Gabe' }, { email: DEMO_OTHER, display_name: 'Michael' }]; },
+      async listTasks() { return tasks.map((t) => ({ ...t })); },
+      async listTaskTime() { return taskTime.slice(); },
+      async addTask(row) {
+        const t = { ...demoTask('t' + Date.now(), row.title, row.status, row.assigned_to, row.due_date, DEMO_ME, 0) };
+        tasks.unshift(t);
+        return t;
+      },
+      async updateTask(id, changes) {
+        const t = tasks.find((x) => x.id === id);
+        Object.assign(t, changes, { updated_by: DEMO_ME, updated_at: stamp(0) });
+        t.completed_at = t.status === 'complete' ? t.completed_at || new Date().toISOString() : null;
+        return t;
+      },
+      async deleteTask(id) { tasks = tasks.filter((t) => t.id !== id); taskTime = taskTime.filter((h) => h.task_id !== id); },
+      async addTaskTime(row) { taskTime.unshift({ ...row, id: 'h' + Date.now(), created_by: DEMO_ME, created_at: new Date().toISOString() }); },
+      async deleteTaskTime(id) { taskTime = taskTime.filter((h) => h.id !== id); },
       async samSearch(p) {
         await new Promise((r) => setTimeout(r, 500));
         const codes = p.naics.length ? p.naics : NAICS.map((n) => n[0]);
@@ -916,6 +1097,7 @@
 
   let contracts = [];
   let searchResults = [];
+  let me = '';
 
   function show(view) {
     $('#loginView').hidden = view !== 'login';
@@ -932,7 +1114,8 @@
     }
     $('#whoEmail').textContent = session?.user?.email || '';
     show('app');
-    await Promise.all([loadContracts(), loadAnalysisSettings(), loadScout()]);
+    me = (session?.user?.email || '').toLowerCase();
+    await Promise.all([loadContracts(), loadAnalysisSettings(), loadScout(), loadTasks()]);
   }
 
   function setLoginMsg(text, kind) {
@@ -1025,6 +1208,7 @@
   $('#signOutBtn').addEventListener('click', async () => {
     await api.signOut();
     contracts = [];
+    clearTasks();
     show('login');
   });
 
@@ -1204,6 +1388,341 @@
       await loadContracts();
     } catch (err) {
       toast('Delete failed: ' + err.message);
+    }
+  });
+
+  // ---------- Tasks ----------
+  const TASK_STATUSES = [['todo', 'To do'], ['ongoing', 'Ongoing'], ['on_hold', 'On hold'], ['complete', 'Complete']];
+  const TASK_STATUS_LABEL = Object.fromEntries(TASK_STATUSES);
+  let people = [];
+  let tasks = [];
+  let taskTime = [];
+  let taskFilter = 'open';
+  let taskLoadSeq = 0;
+  let editingTask = null;
+  let hoursTask = null;
+
+  // Calendar dates in the user's own time zone (toISOString would use UTC).
+  const localDate = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const personName = (email) => {
+    if (!email) return 'Unassigned';
+    const p = people.find((x) => x.email === email);
+    if (p && p.display_name) return p.display_name;
+    const local = email.split('@')[0];
+    return local.charAt(0).toUpperCase() + local.slice(1);
+  };
+  const sumHours = (entries) => Math.round(entries.reduce((s, h) => s + num(h.hours), 0) * 100) / 100;
+  const timeFor = (taskId) => taskTime.filter((h) => h.task_id === taskId);
+  const isOverdue = (t) => t.status !== 'complete' && !!t.due_date && t.due_date < localDate();
+
+  function clearTasks() {
+    taskLoadSeq++;
+    people = []; tasks = []; taskTime = []; me = '';
+    renderTasks();
+  }
+
+  async function loadTasks() {
+    const seq = ++taskLoadSeq;
+    try {
+      const [p, t, h] = await Promise.all([api.listPeople(), api.listTasks(), api.listTaskTime()]);
+      if (seq !== taskLoadSeq) return false;
+      people = p.map((x) => ({ ...x, email: x.email.toLowerCase() }));
+      tasks = t;
+      taskTime = h;
+      $('#taskError').hidden = true;
+    } catch (err) {
+      if (seq !== taskLoadSeq) return false;
+      $('#taskError').textContent = 'Could not load tasks: ' + err.message;
+      $('#taskError').hidden = false;
+      return false;
+    }
+    renderTasks();
+    return true;
+  }
+
+  function renderTasks() {
+    const sel = $('#taskPerson');
+    const person = sel.value;
+    const assignees = [...new Set([...people.map((p) => p.email), ...tasks.map((t) => t.assigned_to).filter(Boolean)])];
+    sel.innerHTML = '<option value="">Everyone</option>' + assignees.map((e) => `<option value="${esc(e)}">${esc(personName(e))}</option>`).join('');
+    sel.value = assignees.includes(person) ? person : '';
+
+    const mine = tasks.filter((t) => !sel.value || t.assigned_to === sel.value);
+    const matches = (t, f) => f === 'all' || (f === 'open' ? t.status !== 'complete' : t.status === f);
+    $('#taskTally').innerHTML = [['open', 'Open'], ...TASK_STATUSES, ['all', 'All']].map(([k, l]) =>
+      `<button type="button" data-task-filter="${k}" aria-pressed="${k === taskFilter}">${esc(l)} ${mine.filter((t) => matches(t, k)).length}</button>`).join('');
+
+    const rows = mine.filter((t) => matches(t, taskFilter)).sort((a, b) => {
+      const done = (a.status === 'complete') - (b.status === 'complete');
+      if (done) return done;
+      if (a.status === 'complete') return String(b.completed_at).localeCompare(String(a.completed_at));
+      return (a.due_date || '9999').localeCompare(b.due_date || '9999') || b.created_at.localeCompare(a.created_at);
+    });
+    const today = localDate();
+    $('#taskList').innerHTML = rows.map((t) => {
+      const h = sumHours(timeFor(t.id));
+      const due = !t.due_date ? '' : isOverdue(t) ? `<span class="due-soon">Overdue: ${fmtDate(t.due_date)}</span>`
+        : t.status !== 'complete' && t.due_date === today ? '<span class="due-soon">Due today</span>' : `<span>Due ${fmtDate(t.due_date)}</span>`;
+      return `<li class="task${t.status === 'complete' ? ' done' : ''}" data-task="${esc(t.id)}">
+        <div class="task-main"><button type="button" class="task-title" data-task-open>${esc(t.title)}</button>
+          <div class="task-meta">${due}<span>${esc(personName(t.assigned_to))}</span>${h ? `<span>${h} h logged</span>` : ''}<span>Added by ${esc(personName(t.created_by))}</span></div></div>
+        <select class="tstatus" data-status="${esc(t.status)}" aria-label="Status of ${esc(t.title)}">${TASK_STATUSES.map(([k, l]) => `<option value="${k}"${k === t.status ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
+        <button type="button" class="btn btn-sm" data-task-log aria-label="Log hours on ${esc(t.title)}">+ Hours</button>
+      </li>`;
+    }).join('') || `<li class="empty">${tasks.length ? 'No tasks here.' : 'No tasks yet. Add the first one above.'}</li>`;
+
+    const monday = new Date();
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    const week = taskTime.filter((h) => h.work_date >= localDate(monday) && h.work_date <= today);
+    const byPerson = [...new Set(week.map((h) => h.created_by))].map((e) => `${personName(e)} ${sumHours(week.filter((h) => h.created_by === e))} h`);
+    const overdue = tasks.filter(isOverdue).length;
+    $('#taskSummary').textContent = `This week: ${byPerson.length ? byPerson.join(', ') : 'no hours logged yet'}${overdue ? ` · ${overdue} overdue` : ''}`;
+  }
+
+  // Runs a save with its button disabled, then reloads so both people's changes show.
+  async function taskAction(btn, work) {
+    if (btn) btn.disabled = true;
+    try {
+      await work();
+      await loadTasks();
+      return true;
+    } catch (err) {
+      toast('Could not save: ' + err.message);
+      return false;
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  $('#taskAddForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const title = $('#ta_title').value.trim();
+    const hours = Number($('#ta_hours').value);
+    if (!title) return;
+    await taskAction($('#taskAddBtn'), async () => {
+      const t = await api.addTask({ title, due_date: $('#ta_due').value || null, assigned_to: me || null, status: hours ? 'ongoing' : 'todo' });
+      e.target.reset();
+      try {
+        if (hours) await api.addTaskTime({ task_id: t.id, hours, work_date: localDate(), note: null });
+        toast('Task added');
+      } catch (err) {
+        toast('Task added, but the hours were not saved: ' + err.message);
+      }
+      if (taskFilter !== 'open' && taskFilter !== 'all') taskFilter = 'open';
+      $('#taskPerson').value = '';
+    });
+  });
+
+  $('#taskPerson').addEventListener('change', renderTasks);
+  $('#taskTally').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-task-filter]');
+    if (b) { taskFilter = b.dataset.taskFilter; renderTasks(); }
+  });
+  $('#taskList').addEventListener('click', (e) => {
+    const t = tasks.find((x) => x.id === e.target.closest('[data-task]')?.dataset.task);
+    if (!t) return;
+    if (e.target.closest('[data-task-open]')) openTask(t);
+    if (e.target.closest('[data-task-log]')) openHours(t);
+  });
+  $('#taskList').addEventListener('change', async (e) => {
+    if (!e.target.matches('.tstatus')) return;
+    const status = e.target.value;
+    const ok = await taskAction(e.target, () => api.updateTask(e.target.closest('[data-task]').dataset.task, { status }));
+    if (ok) toast('Marked ' + TASK_STATUS_LABEL[status].toLowerCase());
+    else renderTasks();
+  });
+
+  const taskDialog = $('#taskDialog');
+  const taskForm = $('#taskForm');
+  const hoursDialog = $('#hoursDialog');
+  [taskDialog, hoursDialog].forEach((d) => $$('[data-close]', d).forEach((b) => b.addEventListener('click', () => d.close())));
+  $('#t_status').innerHTML = TASK_STATUSES.map(([k, l]) => `<option value="${k}">${esc(l)}</option>`).join('');
+
+  function openTask(t) {
+    editingTask = t;
+    const emails = [...new Set([...people.map((p) => p.email), t.assigned_to].filter(Boolean))];
+    $('#t_assigned_to').innerHTML = '<option value="">Unassigned</option>' + emails.map((e) => `<option value="${esc(e)}">${esc(personName(e))}</option>`).join('');
+    for (const el of taskForm.elements) if (el.name) el.value = t[el.name] ?? '';
+    $('#taskHistory').textContent = `Added by ${personName(t.created_by)} on ${fmtDate(t.created_at)}` +
+      (t.updated_by && t.updated_at !== t.created_at ? `. Last changed by ${personName(t.updated_by)} on ${fmtDate(t.updated_at)}` : '');
+    renderTimeLog();
+    taskDialog.showModal();
+  }
+
+  function renderTimeLog() {
+    const entries = timeFor(editingTask.id);
+    $('#taskHoursTotal').textContent = `Hours: ${sumHours(entries)}`;
+    $('#taskTimeLog').innerHTML = entries.map((h) => `<li>
+      <div class="what">${esc(personName(h.created_by))}<div class="sub">${fmtDate(h.work_date)}${h.note ? ' · ' + esc(h.note) : ''}</div></div>
+      <b>${num(h.hours)} h</b>${h.created_by === me ? `<button type="button" class="x" data-time-delete="${esc(h.id)}" aria-label="Remove this entry">×</button>` : ''}</li>`).join('');
+  }
+
+  taskForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    // Send only what changed, so we don't overwrite the other person's edits.
+    const changes = {};
+    for (const el of taskForm.elements) {
+      if (!el.name) continue;
+      const v = el.value.trim() || null;
+      if (v !== (editingTask[el.name] ?? null)) changes[el.name] = v;
+    }
+    if (changes.title === null) { toast('The task needs a name.'); return; }
+    if (!Object.keys(changes).length) { taskDialog.close(); return; }
+    if (await taskAction($('#saveTaskBtn'), () => api.updateTask(editingTask.id, changes))) {
+      taskDialog.close();
+      toast('Task updated');
+    }
+  });
+
+  $('#deleteTaskBtn').addEventListener('click', async () => {
+    const h = sumHours(timeFor(editingTask.id));
+    if (!confirm(`Delete “${editingTask.title}”${h ? ` and its ${h} logged hours` : ''}? This cannot be undone.`)) return;
+    if (await taskAction($('#deleteTaskBtn'), () => api.deleteTask(editingTask.id))) {
+      taskDialog.close();
+      toast('Task deleted');
+    }
+  });
+
+  $('#taskTimeLog').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-time-delete]');
+    if (!b || !confirm('Remove this time entry?')) return;
+    if (await taskAction(b, () => api.deleteTaskTime(b.dataset.timeDelete))) renderTimeLog();
+  });
+
+  function openHours(t) {
+    hoursTask = t;
+    $('#hoursForm').reset();
+    $('#hoursTask').textContent = t.title;
+    $('#h_date').value = localDate();
+    hoursDialog.showModal();
+  }
+  $('#taskDialogLogBtn').addEventListener('click', () => openHours(editingTask));
+  $('#hourPicks').innerHTML = [0.5, 1, 2, 4, 8].map((h) => `<button type="button" class="btn btn-sm" data-hours="${h}">${h}</button>`).join('');
+  $('#hourPicks').addEventListener('click', (e) => { if (e.target.dataset.hours) $('#h_hours').value = e.target.dataset.hours; });
+  $('#hoursForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const row = { task_id: hoursTask.id, hours: Number($('#h_hours').value), work_date: $('#h_date').value, note: $('#h_note').value.trim() || null };
+    if (await taskAction($('#saveHoursBtn'), () => api.addTaskTime(row))) {
+      hoursDialog.close();
+      if (taskDialog.open) renderTimeLog();
+      toast(`Logged ${row.hours} h`);
+    }
+  });
+
+  // Pick up the other person's changes when coming back to the page.
+  $('nav.tabs [data-tab="tasks"]').addEventListener('click', loadTasks);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && me && !$('[data-panel="tasks"]').hidden) loadTasks();
+  });
+
+  // ---------- Tasks spreadsheet (.xlsx) ----------
+  // An .xlsx is a zip of XML files. This writes one uncompressed, which avoids
+  // loading a third-party library into the signed-in admin page.
+  function zipStore(files) {
+    const enc = new TextEncoder();
+    const crc32 = (bytes) => {
+      let c = ~0;
+      for (const b of bytes) { c ^= b; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); }
+      return ~c >>> 0;
+    };
+    // Each pair is [value, byte length], little-endian.
+    const pack = (...fields) => {
+      const out = [];
+      for (const [v, n] of fields) for (let i = 0; i < n; i++) out.push((v >>> (8 * i)) & 255);
+      return new Uint8Array(out);
+    };
+    const parts = [];
+    const central = [];
+    let offset = 0;
+    let centralSize = 0;
+    for (const [name, text] of files) {
+      const nameBytes = enc.encode(name);
+      const data = enc.encode(text);
+      // version, UTF-8 flag, stored, time, date (1980-01-01), crc, sizes, name length, extra length
+      const common = [[20, 2], [0x0800, 2], [0, 2], [0, 2], [0x21, 2], [crc32(data), 4], [data.length, 4], [data.length, 4], [nameBytes.length, 2], [0, 2]];
+      const local = pack([0x04034b50, 4], ...common);
+      const entry = pack([0x02014b50, 4], [20, 2], ...common, [0, 2], [0, 2], [0, 2], [0, 4], [offset, 4]);
+      parts.push(local, nameBytes, data);
+      central.push(entry, nameBytes);
+      offset += local.length + nameBytes.length + data.length;
+      centralSize += entry.length + nameBytes.length;
+    }
+    const end = pack([0x06054b50, 4], [0, 2], [0, 2], [files.length, 2], [files.length, 2], [centralSize, 4], [offset, 4], [0, 2]);
+    return new Blob([...parts, ...central, end], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+
+  // sheets: [{ name, cols: [[header, width, type]], rows: [[value]] }], type: text | num | date
+  function buildXlsx(sheets) {
+    const head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+    const main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+    const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    const pkgRel = 'http://schemas.openxmlformats.org/package/2006/relationships';
+    const mime = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
+    const colName = (i) => (i >= 26 ? colName(Math.floor(i / 26) - 1) : '') + String.fromCharCode(65 + (i % 26));
+    const xml = (v) => esc(String(v).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '').slice(0, 32000));
+    const text = (ref, v, style) => `<c r="${ref}" s="${style}" t="inlineStr"><is><t xml:space="preserve">${xml(v)}</t></is></c>`;
+    const cell = (ref, v, type) => {
+      if (v === null || v === undefined || v === '') return '';
+      if (type === 'num') return `<c r="${ref}" s="3"><v>${Number(v)}</v></c>`;
+      if (type === 'date') {
+        const [y, m, d] = v.split('-').map(Number);
+        return `<c r="${ref}" s="2"><v>${Date.UTC(y, m - 1, d) / 86400000 + 25569}</v></c>`;
+      }
+      return text(ref, v, 4);
+    };
+    const sheetXml = ({ cols, rows }) => `${head}<worksheet xmlns="${main}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` +
+      `<cols>${cols.map(([, w], i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('')}</cols>` +
+      `<sheetData><row r="1">${cols.map(([h], i) => text(colName(i) + 1, h, 1)).join('')}</row>` +
+      rows.map((r, ri) => `<row r="${ri + 2}">${r.map((v, i) => cell(colName(i) + (ri + 2), v, cols[i][2])).join('')}</row>`).join('') +
+      `</sheetData><autoFilter ref="A1:${colName(cols.length - 1)}${rows.length + 1}"/></worksheet>`;
+    return zipStore([
+      ['[Content_Types].xml', `${head}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${mime}.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${mime}.styles+xml"/>${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${mime}.worksheet+xml"/>`).join('')}</Types>`],
+      ['_rels/.rels', `${head}<Relationships xmlns="${pkgRel}"><Relationship Id="rId1" Type="${rel}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+      ['xl/workbook.xml', `${head}<workbook xmlns="${main}" xmlns:r="${rel}"><sheets>${sheets.map((s, i) => `<sheet name="${xml(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}</sheets></workbook>`],
+      ['xl/_rels/workbook.xml.rels', `${head}<Relationships xmlns="${pkgRel}">${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${rel}/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length + 1}" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
+      // Cell styles: 0 default, 1 header, 2 date, 3 hours, 4 wrapped text
+      ['xl/styles.xml', `${head}<styleSheet xmlns="${main}"><numFmts count="1"><numFmt numFmtId="164" formatCode="mmm d, yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2F372F"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left" vertical="top"/></xf><xf numFmtId="2" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs></styleSheet>`],
+      ...sheets.map((s, i) => [`xl/worksheets/sheet${i + 1}.xml`, sheetXml(s)]),
+    ]);
+  }
+
+  $('#taskExportBtn').addEventListener('click', async () => {
+    const btn = $('#taskExportBtn');
+    btn.disabled = true;
+    try {
+      if (!(await loadTasks())) { toast('Could not get the latest tasks. Try again.'); return; }
+      const day = (ts) => (ts ? localDate(new Date(ts)) : null);
+      const loggers = [...new Set([...people.map((p) => p.email), ...taskTime.map((h) => h.created_by)])];
+      const title = Object.fromEntries(tasks.map((t) => [t.id, t.title]));
+      const blob = buildXlsx([
+        {
+          name: 'Tasks',
+          cols: [['Task', 48, 'text'], ['Status', 12, 'text'], ['Assigned to', 16, 'text'], ['Deadline', 14, 'date'], ['Total hours', 13, 'num'],
+            ...loggers.map((e) => [`${personName(e)} hours`, 16, 'num']),
+            ['Added by', 14, 'text'], ['Added on', 14, 'date'], ['Completed on', 15, 'date'], ['Last changed by', 17, 'text'], ['Notes', 48, 'text']],
+          rows: tasks.map((t) => {
+            const time = timeFor(t.id);
+            return [t.title, TASK_STATUS_LABEL[t.status], personName(t.assigned_to), t.due_date, sumHours(time),
+              ...loggers.map((e) => sumHours(time.filter((h) => h.created_by === e))),
+              personName(t.created_by), day(t.created_at), day(t.completed_at), personName(t.updated_by), t.notes];
+          }),
+        },
+        {
+          name: 'Hours log',
+          cols: [['Date worked', 14, 'date'], ['Person', 16, 'text'], ['Hours', 10, 'num'], ['Task', 48, 'text'], ['Note', 48, 'text']],
+          rows: taskTime.map((h) => [h.work_date, personName(h.created_by), h.hours, title[h.task_id], h.note]),
+        },
+      ]);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `carrigon-tasks-${localDate()}.xlsx`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch (err) {
+      toast('Download failed: ' + err.message);
+    } finally {
+      btn.disabled = false;
     }
   });
 

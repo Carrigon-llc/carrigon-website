@@ -26,6 +26,7 @@ In **SQL Editor**, paste and run each file in `supabase/migrations/` in name ord
 3. `20261015000200_analysis_profile.sql`
 4. `20261211000000_scout_reports.sql`
 5. `20261211000100_scout_ingest.sql`
+6. `20261228000000_tasks.sql`
 
 ## 3. Add admin users
 
@@ -35,6 +36,12 @@ In **SQL Editor**, paste and run each file in `supabase/migrations/` in name ord
 
    ```sql
    insert into public.admin_users (email) values ('you@carrigon.com');
+   ```
+
+3. Set the name shown in the task tracker (without it, the first part of the email is used):
+
+   ```sql
+   update public.admin_users set display_name = 'Your name' where email = 'you@carrigon.com';
    ```
 
 ## 4. Get a SAM.gov API key
@@ -96,6 +103,16 @@ Then commit and push. GitHub Pages will serve `/admin/`.
 
 Every run is saved, so you can reopen it from **Previous analyses**.
 The export doesn't include agency names, so the ranking uses the title, description, notice type, set-aside, NAICS and response date.
+
+## Using the Tasks tab
+
+- **Add a task** at the top. Deadline and hours are optional. New tasks are assigned to whoever adds them.
+- **Change the status** (To do, Ongoing, On hold, Complete) from the list.
+- **+ Hours** logs time against a task, with a date and an optional note.
+- **Click a task** to rename it, reassign it, change its deadline, add notes, or see who logged which hours.
+- **Download spreadsheet** saves an Excel file with every task on one sheet and every time entry on another.
+
+Who added a task, last changed it, or logged hours comes from the login and can't be edited. People can only remove their own time entries, but anyone can delete a whole task, which also deletes all hours logged on it.
 
 ## Using the Daily Contract Search tab
 
