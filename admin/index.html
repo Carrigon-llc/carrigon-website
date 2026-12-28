@@ -8,12 +8,23 @@
   <link rel="icon" type="image/png" href="../assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700&family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,350&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="config.js"></script>
+  <script>
+    // Theme: the saved choice, or the device setting until one is made.
+    // Runs before the page draws so it never flashes the wrong colors.
+    (function () {
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      const saved = () => { try { return localStorage.getItem('carrigon-admin-theme'); } catch (_) { return null; } };
+      const apply = () => { document.documentElement.dataset.theme = saved() || (system.matches ? 'dark' : 'light'); };
+      system.addEventListener('change', apply);
+      apply();
+    })();
+  </script>
   <style>
     :root {
-      color-scheme: light dark;
+      color-scheme: light;
       --bg: #f5f4f0;
       --surface: #ffffff;
       --ink: #1a1a1a;
@@ -35,25 +46,24 @@
       --muted-bg: #efeee9;
       --radius: 8px;
     }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #111311;
-        --surface: #1a1d1a;
-        --ink: #f0eee8;
-        --ink-2: #b9b6ad;
-        --ink-3: #8a877f;
-        --line: #2e322e;
-        --gold-dark: #d4bf91;
-        --good: #7fd19b;
-        --good-bg: #1d3325;
-        --bad: #f2a29b;
-        --bad-bg: #3a1f1c;
-        --warn: #f0c46b;
-        --warn-bg: #3a2f14;
-        --info: #9cbbe6;
-        --info-bg: #1c2738;
-        --muted-bg: #242824;
-      }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111311;
+      --surface: #1a1d1a;
+      --ink: #f0eee8;
+      --ink-2: #b9b6ad;
+      --ink-3: #8a877f;
+      --line: #2e322e;
+      --gold-dark: #d4bf91;
+      --good: #7fd19b;
+      --good-bg: #1d3325;
+      --bad: #f2a29b;
+      --bad-bg: #3a1f1c;
+      --warn: #f0c46b;
+      --warn-bg: #3a2f14;
+      --info: #9cbbe6;
+      --info-bg: #1c2738;
+      --muted-bg: #242824;
     }
 
     *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
@@ -129,9 +139,9 @@
       max-width: 1320px; margin: 0 auto; padding: 0 24px;
       display: flex; align-items: center; gap: 24px; height: 64px;
     }
-    .brand { color: var(--gold); font-weight: 800; letter-spacing: 0.08em; text-decoration: none; font-size: 1.15rem; }
+    .brand { color: var(--gold); font-weight: 800; letter-spacing: 0.08em; text-decoration: none; font-size: 1.15rem; white-space: nowrap; }
     .brand small { color: #888; font-weight: 500; letter-spacing: 0.1em; font-size: 0.68rem; margin-left: 8px; text-transform: uppercase; }
-    nav.tabs { display: flex; gap: 4px; flex: 1; }
+    nav.tabs { display: flex; gap: 4px; flex: 1 0 auto; }
     nav.tabs button {
       background: none; border: none; color: #ccc; cursor: pointer;
       padding: 8px 14px; border-radius: 6px; font-size: 0.875rem; font-weight: 500;
@@ -140,7 +150,40 @@
     nav.tabs button:hover { color: var(--gold); }
     nav.tabs button[aria-selected="true"] { color: #000; background: var(--gold); }
     .who { color: #999; font-size: 0.78rem; display: flex; gap: 12px; align-items: center; }
-    .who .btn { background: transparent; color: #ddd; border-color: #333; }
+    .who { min-width: 0; }
+    .who span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .who .btn { flex: none; background: transparent; color: #ddd; border-color: #333; }
+
+    .icon-btn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: none; border: none; border-radius: 6px; color: #fff; cursor: pointer; }
+    .icon-btn:hover { color: var(--gold); }
+    .icon-btn svg { width: 20px; height: 20px; }
+    header.top :focus-visible { outline: 2px solid #f1e4c7; outline-offset: 3px; }
+    :root[data-theme="dark"] .moon, :root:not([data-theme="dark"]) .sun { display: none; }
+
+    /* Small-screen header and menu, matching carrigon.com */
+    .logo, .burger { display: none; }
+    .logo { align-items: center; font: 700 1.8rem/1.21 Archivo, 'Inter', sans-serif; font-stretch: 125%; letter-spacing: 0.05em; text-decoration: none; transition: font-size 0.4s ease; }
+    .logo .star { font: 700 0.85em/1.21 'Inter', sans-serif; letter-spacing: 0.08em; margin-right: 0.02em; }
+    .logo .c { display: inline-flex; flex-direction: column; gap: 0.07em; }
+    .logo .c i { display: block; height: 0.26em; border-radius: 2px; background: currentColor; }
+    .logo .star, .logo .c i { color: #d5d5d7; }
+    .logo .w { color: var(--gold); }
+    .logo .g { color: #f1e4c7; }
+    .logo .fold { display: inline-block; max-width: 120px; overflow: hidden; white-space: nowrap; vertical-align: bottom; transition: max-width 0.45s ease, opacity 0.35s ease; }
+    .scrolled .logo { font-size: 2.1rem; }
+    .scrolled .logo .fold { max-width: 0; opacity: 0; }
+    .burger { width: 48px; height: 48px; }
+    .burger svg { width: 24px; height: 14px; }
+    #menu { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; padding: 20px clamp(20px, 4vw, 58px); background: #fbf8f1; --rule: #d3cab6; }
+    :root[data-theme="dark"] #menu { background: var(--bg); --rule: var(--line); }
+    #menu .x { display: block; margin-left: auto; width: 44px; height: 44px; font-size: 22px; color: var(--ink); }
+    #menuTabs button { display: block; width: 100%; text-align: left; background: none; border: none; border-bottom: 1px solid var(--rule); padding: 20px 0; cursor: pointer; font: 350 32px/1.1 'Source Serif 4', Georgia, serif; letter-spacing: -0.012em; }
+    #menuTabs button[aria-current] { color: #9a7f48; border-bottom: 2px solid var(--gold); }
+    :root[data-theme="dark"] #menuTabs button[aria-current] { color: var(--gold); }
+    .menu-foot { display: flex; flex-wrap: wrap; gap: 12px; padding: 24px 0; }
+    .menu-foot p { flex-basis: 100%; font-size: 0.85rem; color: var(--ink-2); overflow-wrap: anywhere; }
+    .menu-foot .btn { height: 48px; padding: 0 22px; font-size: 16px; font-weight: 500; background: none; border-color: var(--ink); }
+    .menu-foot .btn.solid { background: var(--ink); color: var(--bg); }
 
     main { max-width: 1320px; margin: 0 auto; padding: 28px 24px 64px; }
     .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
@@ -344,10 +387,19 @@
     .time-log b { font-variant-numeric: tabular-nums; white-space: nowrap; }
     .time-log .x { width: 36px; height: 36px; }
 
-    @media (max-width: 1240px) {
-      .top-inner { height: auto; padding: 12px 24px; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
-      nav.tabs { order: 3; flex-basis: 100%; overflow-x: auto; }
+    @media (max-width: 1320px) {
+      .top-inner { height: 88px; padding: 0 clamp(20px, 4vw, 58px); gap: 8px; }
+      .brand, nav.tabs, .who { display: none; }
+      .logo { display: inline-flex; margin-right: auto; }
+      .burger { display: grid; }
+      .icon-btn { width: 48px; height: 48px; }
+      .filters { top: 108px; max-height: calc(100vh - 124px); }
     }
+    @media (max-width: 760px) {
+      .logo { font-size: 1.2rem; }
+      .scrolled .logo { font-size: 1.4rem; }
+    }
+    @media (prefers-reduced-motion: reduce) { .logo, .logo * { transition: none !important; } }
     @media (max-width: 1100px) {
       .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .grid-2 { grid-template-columns: 1fr; }
@@ -355,8 +407,6 @@
     @media (max-width: 860px) {
       .search-layout { grid-template-columns: minmax(0, 1fr); }
       .filters { position: static; max-height: none; }
-      .top-inner { padding: 12px 16px; }
-      .who span { display: none; }
       main { padding: 20px 16px 48px; }
     }
     @media (max-width: 640px) {
@@ -423,6 +473,7 @@
   <header class="top">
     <div class="top-inner">
       <a class="brand" href="../">★ CARRIGON<small>Admin</small></a>
+      <a class="logo" href="../" aria-label="Carrigon home"><span class="star">★</span><span class="c"><i></i><span class="w">C</span><i></i></span><span class="w"><span class="fold">ARRI</span></span><span class="g">G<span class="fold">ON</span></span></a>
       <nav class="tabs" role="tablist">
         <button role="tab" data-tab="scout" aria-selected="true">Daily Contract Search</button>
         <button role="tab" data-tab="tasks" aria-selected="false">Tasks</button>
@@ -432,6 +483,11 @@
         <button role="tab" data-tab="analyze" aria-selected="false">Analyze</button>
       </nav>
       <div class="who"><span id="whoEmail"></span><button class="btn btn-sm" id="changePwBtn" type="button">Change password</button><button class="btn btn-sm" id="signOutBtn">Sign out</button></div>
+      <button class="icon-btn" id="themeBtn" type="button">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
+      </button>
+      <button class="icon-btn burger" id="burger" type="button" aria-label="Open menu"><svg viewBox="0 0 24 14" aria-hidden="true"><path d="M0 1h24M0 13h24" stroke="currentColor" stroke-width="1.6"/></svg></button>
     </div>
   </header>
 
@@ -669,6 +725,17 @@
     </section>
   </main>
 </div>
+
+<!-- SMALL-SCREEN MENU -->
+<dialog id="menu" aria-label="Menu">
+  <button type="button" class="x" id="menuClose" aria-label="Close menu">✕</button>
+  <div id="menuTabs"></div>
+  <div class="menu-foot">
+    <p id="menuEmail"></p>
+    <button type="button" class="btn solid" data-menu-for="#signOutBtn">Sign out</button>
+    <button type="button" class="btn" data-menu-for="#changePwBtn">Change password</button>
+  </div>
+</dialog>
 
 <!-- CONTRACT EDITOR -->
 <dialog id="contractDialog">
@@ -1113,6 +1180,8 @@
       return;
     }
     $('#whoEmail').textContent = session?.user?.email || '';
+    $('#whoEmail').title = session?.user?.email || '';
+    $('#menuEmail').textContent = session?.user?.email ? 'Signed in as ' + session.user.email : '';
     show('app');
     me = (session?.user?.email || '').toLowerCase();
     await Promise.all([loadContracts(), loadAnalysisSettings(), loadScout(), loadTasks()]);
@@ -1224,6 +1293,40 @@
   }
   $$('nav.tabs button').forEach((b) => b.addEventListener('click', () => selectTab(b.dataset.tab)));
   try { const t = localStorage.getItem('carrigon-admin-tab'); if (t) selectTab(t); } catch (_) { /* ignore */ }
+
+  // ---------- Small-screen menu ----------
+  // Menu items press the matching header button, so each action lives in one place.
+  const menu = $('#menu');
+  $('#burger').addEventListener('click', () => {
+    $('#menuTabs').innerHTML = $$('nav.tabs button').map((b) =>
+      `<button type="button" data-menu-for='nav.tabs [data-tab="${b.dataset.tab}"]'${b.getAttribute('aria-selected') === 'true' ? ' aria-current="page"' : ''}>${esc(b.textContent)}</button>`).join('');
+    menu.showModal();
+  });
+  $('#menuClose').addEventListener('click', () => menu.close());
+  menu.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-menu-for]');
+    if (!b) return;
+    menu.close();
+    $(b.dataset.menuFor).click();
+    window.scrollTo(0, 0);
+  });
+  const onScroll = () => $('header.top').classList.toggle('scrolled', window.scrollY > 60);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // ---------- Light / dark theme ----------
+  const root = document.documentElement;
+  const labelTheme = () => {
+    const label = `Switch to ${root.dataset.theme === 'dark' ? 'light' : 'dark'} theme`;
+    $('#themeBtn').setAttribute('aria-label', label);
+    $('#themeBtn').title = label;
+  };
+  $('#themeBtn').addEventListener('click', () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('carrigon-admin-theme', root.dataset.theme); } catch (_) { /* storage unavailable */ }
+  });
+  new MutationObserver(labelTheme).observe(root, { attributeFilter: ['data-theme'] });
+  labelTheme();
 
   // ---------- Contracts ----------
   async function loadContracts() {
