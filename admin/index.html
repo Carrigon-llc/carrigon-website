@@ -453,7 +453,7 @@
       <form class="card task-add" id="taskAddForm">
         <div class="field"><label for="ta_title">New task</label><input id="ta_title" maxlength="300" placeholder="What needs doing?" autocomplete="off" required /></div>
         <div class="field"><label for="ta_due">Deadline</label><input id="ta_due" type="date" /></div>
-        <div class="field"><label for="ta_hours">Hours so far</label><input id="ta_hours" type="number" inputmode="decimal" min="0.25" max="24" step="0.25" placeholder="0" /></div>
+        <div class="field"><label for="ta_hours">Hours so far</label><input id="ta_hours" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="0" /></div>
         <button class="btn btn-primary" type="submit" id="taskAddBtn">Add task</button>
       </form>
       <div class="task-bar">
@@ -760,7 +760,7 @@
       <p id="hoursTask" style="font-size:0.88rem; color:var(--ink-2); margin-bottom:14px; overflow-wrap:anywhere"></p>
       <div class="field">
         <label for="h_hours">Hours</label>
-        <input id="h_hours" type="number" inputmode="decimal" min="0.25" max="24" step="0.25" required />
+        <input id="h_hours" type="number" inputmode="decimal" min="0.01" step="0.01" required />
         <div class="hour-picks" id="hourPicks"></div>
       </div>
       <div class="field"><label for="h_date">Date worked</label><input id="h_date" type="date" required /></div>

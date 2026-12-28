@@ -27,6 +27,7 @@ In **SQL Editor**, paste and run each file in `supabase/migrations/` in name ord
 4. `20261211000000_scout_reports.sql`
 5. `20261211000100_scout_ingest.sql`
 6. `20261228000000_tasks.sql`
+7. `20261228000100_task_hours_any_amount.sql`
 
 ## 3. Add admin users
 
