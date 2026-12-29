@@ -1,0 +1,17 @@
+/* The carrigon.com header logo, shared by /admin and /login. Needs the Archivo and Inter fonts.
+   In a header that gets the "scrolled" class, .fold parts collapse to star-C-G plus the first letter of each suffix word. */
+.logo { display: inline-flex; flex: none; align-items: center; font: 700 1.2rem/1.21 Archivo, 'Inter', sans-serif; font-stretch: 125%; letter-spacing: 0.05em; text-decoration: none; white-space: nowrap; transition: font-size 0.4s ease; }
+.logo .star { font: 700 0.85em/1.21 'Inter', sans-serif; letter-spacing: 0.08em; margin-right: 0.02em; }
+.logo .c { display: inline-flex; flex-direction: column; gap: 0.07em; }
+.logo .c i { display: block; height: 0.26em; border-radius: 2px; background: currentColor; }
+.logo .star, .logo .c i { color: #d5d5d7; }
+.logo .w { color: #d4bf91; }
+.logo .g { color: #f1e4c7; }
+.logo .a { color: #8b8b8d; margin-left: 0.3em; transition: margin-left 0.45s ease; }
+.logo .fold { display: inline-block; max-width: 160px; overflow: hidden; white-space: nowrap; vertical-align: bottom; transition: max-width 0.45s ease, opacity 0.35s ease; }
+.scrolled .logo { font-size: 1.4rem; }
+.scrolled .logo .a { margin-left: 0; }
+.scrolled .logo .fold { max-width: 0; opacity: 0; }
+/* Sign-in boxes */
+.login-card h1 .logo { display: flex; margin: 12px 0 10px; font-size: min(1.5rem, 5.4vw); }
+@media (prefers-reduced-motion: reduce) { .logo, .logo * { transition: none !important; } }

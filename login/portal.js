@@ -483,6 +483,11 @@
   });
   $('#signOutBtn').addEventListener('click', () => { if (leaveGrid()) leave(); });
 
+  // The logo folds on scroll, as on carrigon.com.
+  const onScroll = () => $('header.top').classList.toggle('scrolled', scrollY > 60);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
   // Pay details shouldn't sit open on an unattended screen.
   let lastActive = Date.now();
   ['pointerdown', 'keydown', 'scroll'].forEach((x) => addEventListener(x, () => { lastActive = Date.now(); }, { passive: true, capture: true }));

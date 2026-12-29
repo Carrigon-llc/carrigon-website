@@ -9,7 +9,8 @@
   <link rel="icon" type="image/png" href="../assets/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/logo.css">
   <link rel="stylesheet" href="portal.css">
   <link rel="stylesheet" href="../admin/hr/hr.css">
   <script>
@@ -28,7 +29,7 @@
 <section class="login" id="loginView" hidden>
   <form class="login-card" id="loginForm">
     <p class="eyebrow">Employee Portal</p>
-    <h1>★ CARRIGON</h1>
+    <h1><span class="logo" role="img" aria-label="Carrigon"><span class="star">★</span><span class="c"><i></i><span class="w">C</span><i></i></span><span class="w"><span class="fold">ARRI</span></span><span class="g">G<span class="fold">ON</span></span></span></h1>
     <p class="sub">Pay, benefits, time off and more.</p>
     <label for="loginEmail">Email</label>
     <input id="loginEmail" type="email" autocomplete="username" required />
@@ -59,7 +60,7 @@
 <div id="appView" hidden>
   <header class="top">
     <div class="top-inner">
-      <a class="brand" href="../">★ CARRIGON<small>Employee</small></a>
+      <a class="logo" href="../" aria-label="Carrigon employee portal, go to carrigon.com"><span class="star">★</span><span class="c"><i></i><span class="w">C</span><i></i></span><span class="w"><span class="fold">ARRI</span></span><span class="g">G<span class="fold">ON</span></span><span class="a">e<span class="fold">mployee&nbsp;</span>p<span class="fold">ortal</span></span></a>
       <span id="who"></span>
       <button class="btn btn-sm" id="signOutBtn" type="button">Sign out</button>
       <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch between light and dark">

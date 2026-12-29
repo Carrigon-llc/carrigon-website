@@ -207,8 +207,7 @@ dialog::backdrop { background: rgba(0,0,0,0.55); }
 /* HEADER */
 header.top { position: sticky; top: 0; z-index: 20; background: var(--nav); color: #fff; }
 .top-inner { max-width: 1240px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; gap: 14px; height: 64px; }
-.brand { color: var(--gold); font-weight: 800; letter-spacing: 0.08em; text-decoration: none; font-size: 1.15rem; white-space: nowrap; margin-right: auto; }
-.brand small { color: #999; font-weight: 500; letter-spacing: 0.1em; font-size: 0.68rem; margin-left: 8px; text-transform: uppercase; }
+.top .logo { margin-right: auto; }
 #who { color: #bbb; font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .top-inner .btn { background: transparent; color: #ddd; border-color: #444; }
 main { max-width: 1240px; }
@@ -225,7 +224,7 @@ main { max-width: 1240px; }
 :focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 2px; }
 @media (max-width: 860px) { main { padding: 20px 16px 48px; } .top-inner { padding: 0 16px; } }
 @media (max-width: 640px) {
-  #who, .brand small { display: none; }
+  #who, .top:not(.scrolled) .logo .a { display: none; }
   .form-grid { grid-template-columns: minmax(0, 1fr); }
   .btn-sm { min-height: 36px; }
   .page-head .hr-actions { justify-content: flex-start; }

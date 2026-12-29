@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,700&family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,350&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
   <script src="config.js"></script>
+  <link rel="stylesheet" href="../assets/logo.css">
   <link rel="stylesheet" href="hr/hr.css">
   <script src="hr/engine.js"></script>
   <script src="hr/stub.js"></script>
@@ -144,8 +145,6 @@
       max-width: 1320px; margin: 0 auto; padding: 0 24px;
       display: flex; align-items: center; gap: 16px; height: 64px;
     }
-    .brand { color: var(--gold); font-weight: 800; letter-spacing: 0.08em; text-decoration: none; font-size: 1.15rem; white-space: nowrap; }
-    .brand small { color: #888; font-weight: 500; letter-spacing: 0.1em; font-size: 0.68rem; margin-left: 8px; text-transform: uppercase; }
     nav.tabs { display: flex; gap: 4px; flex: 1 0 auto; }
     nav.tabs button {
       background: none; border: none; color: #ccc; cursor: pointer;
@@ -165,18 +164,9 @@
     header.top :focus-visible { outline: 2px solid #f1e4c7; outline-offset: 3px; }
     :root[data-theme="dark"] .moon, :root:not([data-theme="dark"]) .sun { display: none; }
 
-    /* Small-screen header and menu, matching carrigon.com */
-    .logo, .burger { display: none; }
-    .logo { align-items: center; font: 700 1.8rem/1.21 Archivo, 'Inter', sans-serif; font-stretch: 125%; letter-spacing: 0.05em; text-decoration: none; transition: font-size 0.4s ease; }
-    .logo .star { font: 700 0.85em/1.21 'Inter', sans-serif; letter-spacing: 0.08em; margin-right: 0.02em; }
-    .logo .c { display: inline-flex; flex-direction: column; gap: 0.07em; }
-    .logo .c i { display: block; height: 0.26em; border-radius: 2px; background: currentColor; }
-    .logo .star, .logo .c i { color: #d5d5d7; }
-    .logo .w { color: var(--gold); }
-    .logo .g { color: #f1e4c7; }
-    .logo .fold { display: inline-block; max-width: 120px; overflow: hidden; white-space: nowrap; vertical-align: bottom; transition: max-width 0.45s ease, opacity 0.35s ease; }
-    .scrolled .logo { font-size: 2.1rem; }
-    .scrolled .logo .fold { max-width: 0; opacity: 0; }
+    /* Logo and small-screen menu, matching carrigon.com. On scroll the logo folds to star-C-G-a. */
+    .burger { display: none; }
+    .top .logo { min-width: 15rem; } /* keeps the tabs still when it folds */
     .burger { width: 48px; height: 48px; }
     .burger svg { width: 24px; height: 14px; }
     #menu { width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; border-radius: 0; padding: 20px clamp(20px, 4vw, 58px); background: #fbf8f1; --rule: #d3cab6; }
@@ -394,17 +384,17 @@
 
     @media (max-width: 1320px) {
       .top-inner { height: 88px; padding: 0 clamp(20px, 4vw, 58px); gap: 8px; }
-      .brand, nav.tabs, .who { display: none; }
-      .logo { display: inline-flex; margin-right: auto; }
+      nav.tabs, .who { display: none; }
+      .top .logo { min-width: 0; margin-right: auto; font-size: 1.8rem; }
+      .top.scrolled .logo { font-size: 2.1rem; }
       .burger { display: grid; }
       .icon-btn { width: 48px; height: 48px; }
       .filters { top: 108px; max-height: calc(100vh - 124px); }
     }
     @media (max-width: 760px) {
-      .logo { font-size: 1.2rem; }
-      .scrolled .logo { font-size: 1.4rem; }
+      .top .logo { font-size: min(1.2rem, 4.2vw); }
+      .top.scrolled .logo { font-size: 1.4rem; }
     }
-    @media (prefers-reduced-motion: reduce) { .logo, .logo * { transition: none !important; } }
     @media (max-width: 1100px) {
       .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .grid-2 { grid-template-columns: 1fr; }
@@ -445,7 +435,7 @@
 <section class="login" id="loginView" hidden>
   <form class="login-card" id="loginForm">
     <p class="eyebrow">Restricted Access</p>
-    <h1>★ CARRIGON Admin</h1>
+    <h1><span class="logo" role="img" aria-label="Carrigon admin"><span class="star">★</span><span class="c"><i></i><span class="w">C</span><i></i></span><span class="w"><span class="fold">ARRI</span></span><span class="g">G<span class="fold">ON</span></span><span class="a">a<span class="fold">dmin</span></span></span></h1>
     <p class="sub">Sign in with your admin account.</p>
     <label for="loginEmail">Email</label>
     <input id="loginEmail" type="email" autocomplete="username" required />
@@ -477,8 +467,7 @@
 <div id="appView" hidden>
   <header class="top">
     <div class="top-inner">
-      <a class="brand" href="../">★ CARRIGON<small>Admin</small></a>
-      <a class="logo" href="../" aria-label="Carrigon home"><span class="star">★</span><span class="c"><i></i><span class="w">C</span><i></i></span><span class="w"><span class="fold">ARRI</span></span><span class="g">G<span class="fold">ON</span></span></a>
+      <a class="logo" href="../" aria-label="Carrigon admin, go to carrigon.com"><span class="star">★</span><span class="c"><i></i><span class="w">C</span><i></i></span><span class="w"><span class="fold">ARRI</span></span><span class="g">G<span class="fold">ON</span></span><span class="a">a<span class="fold">dmin</span></span></a>
       <nav class="tabs" role="tablist">
         <button role="tab" data-tab="scout" aria-selected="true">Daily Contract Search</button>
         <button role="tab" data-tab="tasks" aria-selected="false">Tasks</button>
