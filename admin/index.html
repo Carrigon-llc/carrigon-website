@@ -20,6 +20,8 @@
   <script src="hr/demo.js"></script>
   <link rel="stylesheet" href="research/research.css">
   <script src="research/research.js"></script>
+  <link rel="stylesheet" href="strategy/strategy.css">
+  <script src="strategy/strategy.js"></script>
   <script>
     // Theme: the saved choice, or the device setting until one is made.
     // Runs before the page draws so it never flashes the wrong colors.
@@ -478,8 +480,9 @@
         <button role="tab" data-tab="search" aria-selected="false">Opportunity Search</button>
         <button role="tab" data-tab="analyze" aria-selected="false">Analyze</button>
         <button role="tab" data-tab="research" aria-selected="false">Research</button>
+        <button role="tab" data-tab="strategy" aria-selected="false">Strategy</button>
       </nav>
-      <div class="who"><button class="btn btn-sm" id="changePwBtn" type="button">Change password</button><button class="btn btn-sm" id="signOutBtn">Sign out</button></div>
+      <div class="who"><button class="btn btn-sm" id="changePwBtn" type="button" title="Change password" aria-label="Change password">Password</button><button class="btn btn-sm" id="signOutBtn">Sign out</button></div>
       <button class="icon-btn" id="themeBtn" type="button">
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
@@ -713,6 +716,9 @@
 
     <!-- RESEARCH (research/research.js) -->
     <section data-panel="research" id="research" hidden></section>
+
+    <!-- STRATEGY (strategy/strategy.js). The content is private and stored in Supabase. -->
+    <section data-panel="strategy" id="strategy" hidden></section>
 
     <!-- DAILY CONTRACT SEARCH (Scout agent reports) -->
     <section data-panel="scout">
@@ -1249,6 +1255,7 @@
     await Promise.all([loadContracts(), loadAnalysisSettings(), loadScout(), loadTasks()]);
     if (!$('[data-panel="hr"]').hidden) CarrigonHR.open();
     if (!$('[data-panel="research"]').hidden) CarrigonResearch.open();
+    if (!$('[data-panel="strategy"]').hidden) CarrigonStrategy.open();
   }
 
   function setLoginMsg(text, kind) {
@@ -1343,6 +1350,7 @@
     contracts = [];
     clearTasks();
     CarrigonHR.clear();
+    CarrigonStrategy.clear();
     show('login');
   });
 
@@ -2647,6 +2655,8 @@ Best fits: small-business set-aside IT services, staffing and O&M contracts too 
   CarrigonHR.init({ $, $$, esc, toast, fmtDate, money, buildXlsx, store: api.hr, contracts: () => contracts, me: () => me });
   $('nav.tabs [data-tab="hr"]').addEventListener('click', () => CarrigonHR.open());
   $('nav.tabs [data-tab="research"]').addEventListener('click', () => CarrigonResearch.open());
+  CarrigonStrategy.init({ toast, getSetting: (k) => api.getSetting(k), saveSetting: (k, v) => api.saveSetting(k, v), listTasks: () => api.listTasks(), addTask: (t) => api.addTask(t) });
+  $('nav.tabs [data-tab="strategy"]').addEventListener('click', () => CarrigonStrategy.open());
 
   // ---------- Start ----------
   (async () => {

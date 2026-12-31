@@ -193,6 +193,12 @@ This tab shows fiscal year 2026 contract spend under our 10 NAICS codes, by awar
 
 The numbers are a snapshot from USAspending.gov and don't update by themselves. They live in `admin/research/data.json`. That file is public like the rest of this repo, so keep bid plans and other private notes out of it.
 
+## Using the Strategy tab
+
+This tab shows the current business strategy: forecast, targets, plan, contacts and outreach. Open it and choose the strategy `.json` file from the CARRIGON `strategy` folder, which is outside this repo. The file is saved in the `admin_settings` table, so only signed-in admins can read it. To update it, select **Replace file**. **Add to Tasks** copies a step to the shared Tasks tab.
+
+Never commit the strategy file here. This repo is public.
+
 ## Using the Daily Contract Search tab
 
 This tab shows the Scout agent's draft reports (`carrigon-league/drafts/scout/*.md`). Pick a date from the dropdown to read that day's results. When a date has several reports, for example `2026-12-08.md` and `2026-12-08-cyber.md`, buttons switch between them.
