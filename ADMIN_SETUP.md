@@ -187,6 +187,12 @@ Someone who already has an admin login doesn't need a link. They use the same em
 - The page signs people out after 30 minutes without activity, or when they close the tab.
 - Never act on a direct deposit change without calling the person on a number you already have.
 
+## Using the Research tab
+
+This tab shows fiscal year 2026 contract spend under our 10 NAICS codes, by awarding agency, with the SDVOSB portion. Filter by code or agency, or select a bar to filter to it. **Download CSV** exports the table as shown.
+
+The numbers are a snapshot from USAspending.gov and don't update by themselves. They live in `admin/research/data.json`. That file is public like the rest of this repo, so keep bid plans and other private notes out of it.
+
 ## Using the Daily Contract Search tab
 
 This tab shows the Scout agent's draft reports (`carrigon-league/drafts/scout/*.md`). Pick a date from the dropdown to read that day's results. When a date has several reports, for example `2026-12-08.md` and `2026-12-08-cyber.md`, buttons switch between them.

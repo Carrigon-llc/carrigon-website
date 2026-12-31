@@ -18,6 +18,8 @@
   <script src="hr/stub.js"></script>
   <script src="hr/hr.js"></script>
   <script src="hr/demo.js"></script>
+  <link rel="stylesheet" href="research/research.css">
+  <script src="research/research.js"></script>
   <script>
     // Theme: the saved choice, or the device setting until one is made.
     // Runs before the page draws so it never flashes the wrong colors.
@@ -146,17 +148,15 @@
       max-width: 1320px; margin: 0 auto; padding: 0 24px;
       display: flex; align-items: center; gap: 16px; height: 64px;
     }
-    nav.tabs { display: flex; gap: 4px; flex: 1 0 auto; }
+    nav.tabs { display: flex; gap: 2px; flex: 1 0 auto; }
     nav.tabs button {
       background: none; border: none; color: #ccc; cursor: pointer;
-      padding: 8px 9px; border-radius: 6px; font-size: 0.85rem; font-weight: 500;
+      padding: 8px 7px; border-radius: 6px; font-size: 0.85rem; font-weight: 500;
       white-space: nowrap;
     }
     nav.tabs button:hover { color: var(--gold); }
     nav.tabs button[aria-selected="true"] { color: #000; background: var(--gold); }
     .who { color: #999; font-size: 0.78rem; display: flex; gap: 12px; align-items: center; }
-    .who { min-width: 0; }
-    .who span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .who .btn { flex: none; background: transparent; color: #ddd; border-color: #333; }
 
     .icon-btn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; background: none; border: none; border-radius: 6px; color: #fff; cursor: pointer; }
@@ -477,8 +477,9 @@
         <button role="tab" data-tab="hr" aria-selected="false">HR &amp; Payroll</button>
         <button role="tab" data-tab="search" aria-selected="false">Opportunity Search</button>
         <button role="tab" data-tab="analyze" aria-selected="false">Analyze</button>
+        <button role="tab" data-tab="research" aria-selected="false">Research</button>
       </nav>
-      <div class="who"><span id="whoEmail"></span><button class="btn btn-sm" id="changePwBtn" type="button">Change password</button><button class="btn btn-sm" id="signOutBtn">Sign out</button></div>
+      <div class="who"><button class="btn btn-sm" id="changePwBtn" type="button">Change password</button><button class="btn btn-sm" id="signOutBtn">Sign out</button></div>
       <button class="icon-btn" id="themeBtn" type="button">
         <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
         <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M5.3 18.7l1.5-1.5M17.2 6.8l1.5-1.5"/></svg>
@@ -709,6 +710,9 @@
         </div>
       </div>
     </section>
+
+    <!-- RESEARCH (research/research.js) -->
+    <section data-panel="research" id="research" hidden></section>
 
     <!-- DAILY CONTRACT SEARCH (Scout agent reports) -->
     <section data-panel="scout">
@@ -1238,13 +1242,13 @@
       setLoginMsg('This account is not authorized for the admin portal. Employees sign in at carrigon.com/login.', 'error');
       return;
     }
-    $('#whoEmail').textContent = session?.user?.email || '';
-    $('#whoEmail').title = session?.user?.email || '';
+    $('#signOutBtn').title = session?.user?.email ? 'Signed in as ' + session.user.email : '';
     $('#menuEmail').textContent = session?.user?.email ? 'Signed in as ' + session.user.email : '';
     show('app');
     me = (session?.user?.email || '').toLowerCase();
     await Promise.all([loadContracts(), loadAnalysisSettings(), loadScout(), loadTasks()]);
     if (!$('[data-panel="hr"]').hidden) CarrigonHR.open();
+    if (!$('[data-panel="research"]').hidden) CarrigonResearch.open();
   }
 
   function setLoginMsg(text, kind) {
@@ -2642,6 +2646,7 @@ Best fits: small-business set-aside IT services, staffing and O&M contracts too 
   // Its data loads only when the tab is opened.
   CarrigonHR.init({ $, $$, esc, toast, fmtDate, money, buildXlsx, store: api.hr, contracts: () => contracts, me: () => me });
   $('nav.tabs [data-tab="hr"]').addEventListener('click', () => CarrigonHR.open());
+  $('nav.tabs [data-tab="research"]').addEventListener('click', () => CarrigonResearch.open());
 
   // ---------- Start ----------
   (async () => {
